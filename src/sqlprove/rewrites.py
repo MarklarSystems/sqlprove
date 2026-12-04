@@ -259,10 +259,10 @@ def _propose_or_to_union_all(ast: exp.Select, dialect: str) -> list[tuple[str, s
     return out
 
 
-def _ts_cast_node(ts: dt.datetime) -> exp.Cast:
+def _ts_cast_node(ts: dt.datetime, dialect: str = "duckdb") -> exp.Cast:
     return exp.Cast(
         this=exp.Literal.string(ts.isoformat(sep=" ")),
-        to=exp.DataType.build("TIMESTAMP"),
+        to=exp.DataType.build("TIMESTAMP", dialect=dialect),
     )
 
 
@@ -293,9 +293,9 @@ def _propose_date_extractor_to_range(ast: exp.Select, dialect: str) -> list[tupl
         return []
     range_conjs: list[exp.Expression] = []
     if lo is not None:
-        range_conjs.append(exp.GTE(this=col_node.copy(), expression=_ts_cast_node(lo)))
+        range_conjs.append(exp.GTE(this=col_node.copy(), expression=_ts_cast_node(lo, dialect)))
     if hi is not None:
-        range_conjs.append(exp.LT(this=col_node.copy(), expression=_ts_cast_node(hi)))
+        range_conjs.append(exp.LT(this=col_node.copy(), expression=_ts_cast_node(hi, dialect)))
     if not range_conjs:
         return []
     cloned = ast.copy()

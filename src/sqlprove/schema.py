@@ -428,3 +428,184 @@ def load_dbt_schema_constraints(path: str | Path) -> dict[str, DbtModelConstrain
         )
         for m in sorted(merged_nn.keys())
     }
+
+
+def _parse_table_col_spec(spec: str) -> tuple[str, tuple[str, ...]]:
+    """Parse `table.col` or composite `table:col1,col2` into (table_name, (col, ...))."""
+    s = spec.strip()
+    if ":" in s:
+        tbl, cols_raw = s.split(":", 1)
+        cols = tuple(c.strip() for c in cols_raw.split(",") if c.strip())
+        if tbl.strip() and cols:
+            return tbl.strip(), cols
+    if "." in s:
+        tbl, col = s.rsplit(".", 1)
+        if tbl.strip() and col.strip():
+            return tbl.strip(), (col.strip(),)
+    raise ValueError(f"Expected 'table.col' or 'table:col1,col2', got '{spec}'")
+
+
+def _parse_fk_spec(spec: str) -> tuple[str, ForeignKeySpec]:
+    """Parse `child.col=parent.col` into (child_table, ForeignKeySpec)."""
+    if "=" not in spec:
+        raise ValueError(f"Expected 'child.col=parent.col', got '{spec}'")
+    lhs, rhs = spec.split("=", 1)
+    child_tbl, child_cols = _parse_table_col_spec(lhs)
+    parent_tbl, parent_cols = _parse_table_col_spec(rhs)
+    if len(child_cols) != len(parent_cols):
+        raise ValueError(f"FK column count mismatch in '{spec}'")
+    return child_tbl, ForeignKeySpec(columns=child_cols, ref_table=parent_tbl, ref_columns=parent_cols)
+
+
+def infer_conservative_schema(
+    sql: str,
+    *,
+    dialect: str = "duckdb",
+    primary_keys: tuple[str, ...] = (),
+    unique_keys: tuple[str, ...] = (),
+    not_nulls: tuple[str, ...] = (),
+    foreign_keys: tuple[str, ...] = (),
+) -> Schema:
+    """Infer a sound, maximally conservative Schema directly from a SQL query.
+
+    All inferred columns default to `nullable=True` with NO unique/PK/FK constraints unless
+    explicitly declared via `primary_keys`, `unique_keys`, `not_nulls`, or `foreign_keys`.
+    This guarantees fail-closed soundness for zero-config `sqlprove check`.
+    """
+    import sqlglot
+    from sqlglot import exp
+
+    ast = sqlglot.parse_one(sql, read=dialect)
+    cte_names = {c.alias.lower() for c in ast.find_all(exp.CTE) if c.alias}
+
+    # Collect base tables and alias -> base table name mappings
+    base_tables: dict[str, str] = {}  # lower -> original case
+    alias_to_table: dict[str, str] = {}
+    for tbl in ast.find_all(exp.Table):
+        if not tbl.name:
+            continue
+        t_low = tbl.name.lower()
+        if not tbl.catalog and not tbl.db and t_low in cte_names:
+            continue
+        base_tables.setdefault(t_low, tbl.name)
+        alias_to_table[t_low] = t_low
+        if tbl.alias:
+            alias_to_table[tbl.alias.lower()] = t_low
+
+    # Infer conservative column type hints from SQL expressions
+    type_hints: dict[str, str] = {}
+    for co in ast.find_all(exp.Coalesce):
+        if isinstance(co.this, exp.Column) and co.expressions:
+            d0 = co.expressions[0]
+            if isinstance(d0, exp.Boolean):
+                type_hints[co.this.name.lower()] = "BOOL"
+            elif isinstance(d0, exp.Literal) and d0.is_string:
+                type_hints[co.this.name.lower()] = "STRING"
+    for eq in ast.find_all((exp.EQ, exp.NEQ, exp.GT, exp.GTE, exp.LT, exp.LTE)):
+        for side_a, side_b in ((eq.this, eq.expression), (eq.expression, eq.this)):
+            if isinstance(side_a, exp.Column):
+                cn = side_a.name.lower()
+                if isinstance(side_b, exp.Boolean):
+                    type_hints[cn] = "BOOL"
+                elif isinstance(side_b, exp.Literal) and side_b.is_string:
+                    type_hints.setdefault(cn, "STRING")
+                elif isinstance(side_b, exp.Cast) and isinstance(side_b.to, exp.DataType):
+                    dt_u = side_b.to.sql().upper()
+                    if "TIMESTAMP" in dt_u or "DATETIME" in dt_u:
+                        type_hints[cn] = "TIMESTAMP"
+                    elif dt_u == "DATE":
+                        type_hints[cn] = "DATE"
+    for fn in ast.find_all((exp.Extract, exp.TimestampTrunc, exp.DateTrunc, exp.TimeToStr)):
+        for c in fn.find_all(exp.Column):
+            type_hints[c.name.lower()] = "TIMESTAMP"
+
+    # Assign columns to tables (qualified columns go to their target table; unqualified to all base tables)
+    table_cols: dict[str, dict[str, str]] = {t: {} for t in base_tables}  # t_low -> {col_low: orig_col}
+    unqualified_cols: dict[str, str] = {}
+    for col in ast.find_all(exp.Column):
+        if not col.name or isinstance(col.this, exp.Star):
+            continue
+        c_low = col.name.lower()
+        if col.table:
+            t_low = alias_to_table.get(col.table.lower())
+            if t_low and t_low in table_cols:
+                table_cols[t_low].setdefault(c_low, col.name)
+                continue
+        unqualified_cols.setdefault(c_low, col.name)
+
+    for t_low in table_cols:
+        for c_low, cname in unqualified_cols.items():
+            table_cols[t_low].setdefault(c_low, cname)
+
+    # Parse explicit user-supplied constraints
+    pk_map: dict[str, tuple[str, ...]] = {}
+    uk_map: dict[str, list[tuple[str, ...]]] = {}
+    nn_map: dict[str, set[str]] = {}
+    fk_map: dict[str, list[ForeignKeySpec]] = {}
+
+    for spec in primary_keys:
+        tname, cols = _parse_table_col_spec(spec)
+        tl = tname.lower()
+        base_tables.setdefault(tl, tname)
+        table_cols.setdefault(tl, {})
+        for c in cols:
+            table_cols[tl].setdefault(c.lower(), c)
+        pk_map[tl] = cols
+        nn_map.setdefault(tl, set()).update(c.lower() for c in cols)
+
+    for spec in unique_keys:
+        tname, cols = _parse_table_col_spec(spec)
+        tl = tname.lower()
+        base_tables.setdefault(tl, tname)
+        table_cols.setdefault(tl, {})
+        for c in cols:
+            table_cols[tl].setdefault(c.lower(), c)
+        uk_map.setdefault(tl, []).append(cols)
+
+    for spec in not_nulls:
+        tname, cols = _parse_table_col_spec(spec)
+        tl = tname.lower()
+        base_tables.setdefault(tl, tname)
+        table_cols.setdefault(tl, {})
+        for c in cols:
+            table_cols[tl].setdefault(c.lower(), c)
+        nn_map.setdefault(tl, set()).update(c.lower() for c in cols)
+
+    for spec in foreign_keys:
+        child_tbl, fk = _parse_fk_spec(spec)
+        cl = child_tbl.lower()
+        pl = fk.ref_table.lower()
+        base_tables.setdefault(cl, child_tbl)
+        base_tables.setdefault(pl, fk.ref_table)
+        table_cols.setdefault(cl, {})
+        table_cols.setdefault(pl, {})
+        for c in fk.columns:
+            table_cols[cl].setdefault(c.lower(), c)
+        for c in fk.ref_columns:
+            table_cols[pl].setdefault(c.lower(), c)
+        fk_map.setdefault(cl, []).append(
+            ForeignKeySpec(columns=fk.columns, ref_table=base_tables[pl], ref_columns=fk.ref_columns)
+        )
+
+    tables: dict[str, TableSpec] = {}
+    for tl, orig_tname in base_tables.items():
+        cols_dict = table_cols.get(tl, {})
+        if not cols_dict:
+            cols_dict = {"_col": "_col"}
+        nn_set = nn_map.get(tl, set())
+        col_specs = tuple(
+            ColumnSpec(
+                name=cname,
+                dtype=type_hints.get(clow, "INT"),
+                nullable=(clow not in nn_set),
+            )
+            for clow, cname in sorted(cols_dict.items())
+        )
+        tables[orig_tname] = TableSpec(
+            name=orig_tname,
+            columns=col_specs,
+            unique_keys=tuple(uk_map.get(tl, ())),
+            primary_key=pk_map.get(tl, ()),
+            foreign_keys=tuple(fk_map.get(tl, ())),
+        )
+    return Schema(tables=tables)

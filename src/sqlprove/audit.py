@@ -20,7 +20,7 @@ from sqlprove.rewrites import (
     verify_rewrites_with_ctes,
 )
 from sqlprove.schema import DbtModelConstraints, load_dbt_schema_constraints
-from sqlprove.targets import TargetDecision, WarehouseTarget
+from sqlprove.targets import CostParams, TargetDecision, WarehouseTarget, estimate_monthly_savings
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,7 @@ class ModelAuditFinding:
     model_name: str
     file_path: str
     materialized: str
+    original_sql: str
     unfolded_views: tuple[str, ...]
     skipped_views: tuple[str, ...]
     recommended: tuple[RewriteCandidate, ...]
@@ -37,8 +38,9 @@ class ModelAuditFinding:
     unsupported: int
     error: str | None = None
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, cost_params: CostParams | None = None) -> dict[str, Any]:
         def _ser(c: RewriteCandidate) -> dict[str, Any]:
+            est = estimate_monthly_savings(c.target_advice, cost_params) if c.target_advice else None
             return {
                 "rule": c.rule,
                 "proof_status": c.verification.status.value,
@@ -47,6 +49,8 @@ class ModelAuditFinding:
                 "target_decision": c.target_advice.decision.value if c.target_advice else None,
                 "expected_impact": c.target_advice.expected_impact if c.target_advice else None,
                 "target_rationale": c.target_advice.rationale if c.target_advice else None,
+                "estimated_monthly_usd": est.monthly_usd_saved if est else None,
+                "estimate_basis": est.basis if est else None,
                 "rewritten_sql": c.rewritten_sql,
             }
 
@@ -81,7 +85,16 @@ class ManifestAuditReport:
     total_unsupported: int
     findings: tuple[ModelAuditFinding, ...]
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, cost_params: CostParams | None = None) -> dict[str, Any]:
+        est_total = 0.0
+        has_est = False
+        for f in self.findings:
+            for c in f.recommended:
+                if c.target_advice is not None:
+                    est = estimate_monthly_savings(c.target_advice, cost_params)
+                    if est is not None:
+                        est_total += est.monthly_usd_saved
+                        has_est = True
         return {
             "manifest_path": self.manifest_path,
             "target": self.target.value,
@@ -96,11 +109,12 @@ class ManifestAuditReport:
                 "total_blocked_by_target": self.total_blocked_by_target,
                 "total_unsafe_counterexamples": self.total_unsafe_counterexamples,
                 "total_unsupported": self.total_unsupported,
+                "estimated_monthly_usd_total": round(est_total, 2) if has_est else None,
             },
-            "findings": [f.to_dict() for f in self.findings],
+            "findings": [f.to_dict(cost_params=cost_params) for f in self.findings],
         }
 
-    def to_text(self, *, show_all: bool = False) -> str:
+    def to_text(self, *, show_all: bool = False, cost_params: CostParams | None = None) -> str:
         lines = [
             f"sqlprove audit — target={self.target.value} dialect={self.dialect}",
             f"Manifest: {self.manifest_path}",
@@ -126,11 +140,14 @@ class ManifestAuditReport:
             for c in cands:
                 dec = c.target_advice.decision.value if c.target_advice else "VERIFIED"
                 imp = c.target_advice.expected_impact if c.target_advice else ""
+                est = estimate_monthly_savings(c.target_advice, cost_params) if c.target_advice else None
                 lines.append(
                     f"  [{dec:11s}] [{c.verification.status.value}] {c.rule}"
                 )
                 if imp:
                     lines.append(f"      Impact : {imp}")
+                if est is not None:
+                    lines.append(f"      Est. $ : {est.format_short()}")
                 lines.append(f"      Proof  : {c.verification.reason}")
                 lines.append(f"      SQL    : {c.rewritten_sql}")
             lines.append("")
@@ -138,7 +155,7 @@ class ManifestAuditReport:
             lines.append("No target-recommended verified rewrites found (use --show-all to inspect neutral/blocked verified rewrites).")
         return "\n".join(lines).rstrip()
 
-    def to_markdown(self, *, show_all: bool = False) -> str:
+    def to_markdown(self, *, show_all: bool = False, cost_params: CostParams | None = None) -> str:
         lines = [
             f"## `sqlprove` Audit Report (`target={self.target.value}`, `dialect={self.dialect}`)",
             "",
@@ -154,6 +171,9 @@ class ManifestAuditReport:
             for c in cands:
                 dec = c.target_advice.decision.value if c.target_advice else "VERIFIED"
                 imp = c.target_advice.expected_impact if c.target_advice else ""
+                est = estimate_monthly_savings(c.target_advice, cost_params) if c.target_advice else None
+                if est is not None:
+                    imp = f"{est.format_short()} — {imp}"
                 rows.append(
                     f"| `{f.model_name}` | `{dec}` | `{c.verification.status.value}` | `{c.rule}` | {imp} |"
                 )
@@ -167,6 +187,93 @@ class ManifestAuditReport:
             )
         else:
             lines.append("_No target-recommended verified rewrites found._")
+        return "\n".join(lines)
+
+    def to_github_pr(self, *, show_all: bool = False, cost_params: CostParams | None = None) -> str:
+        """Render a rich GitHub PR comment with proof badges, optional parameterized $/mo estimates, and collapsible SQL diffs."""
+        est_total = 0.0
+        has_est = False
+        for f in self.findings:
+            for c in f.recommended:
+                if c.target_advice is not None:
+                    est = estimate_monthly_savings(c.target_advice, cost_params)
+                    if est is not None:
+                        est_total += est.monthly_usd_saved
+                        has_est = True
+
+        lines = [
+            f"## 🛡️ `sqlprove` Verified SQL Cost Audit (`target={self.target.value}`)",
+            "",
+            "| Metric | Count |",
+            "|---|---:|",
+            f"| Models audited (`dbt compile`) | {self.models_audited} / {self.models_total} |",
+            f"| **Verified & Recommended rewrites** | **{self.total_recommended}** (across {self.models_with_recommended} model(s)) |",
+            f"| Blocked regressions on `{self.target.value}` | {self.total_blocked_by_target} |",
+            f"| Unsafe rewrites auto-blocked (`COUNTEREXAMPLE_FOUND`) | {self.total_unsafe_counterexamples} |",
+        ]
+        if has_est:
+            lines.append(f"| **Parameterized Est. Savings** | **~${est_total:,.2f}/mo** *(illustrative)* |")
+        lines.append("")
+
+        shown = 0
+        for f in self.findings:
+            cands = list(f.recommended) + (list(f.neutral) + list(f.blocked) if show_all else [])
+            if not cands:
+                continue
+            shown += 1
+            unfold_str = f" · unfolded views: `{', '.join(f.unfolded_views)}`" if f.unfolded_views else ""
+            lines.append(f"### `{f.model_name}` (`{f.file_path}`{unfold_str})")
+            lines.append("")
+            for c in cands:
+                dec = c.target_advice.decision if c.target_advice else TargetDecision.RECOMMENDED
+                dec_badge = {
+                    TargetDecision.RECOMMENDED: "✅ **RECOMMENDED**",
+                    TargetDecision.NEUTRAL: "ℹ️ **NEUTRAL**",
+                    TargetDecision.BLOCKED: "⛔ **BLOCKED (regression on target)**",
+                }[dec]
+                proof_badge = f"`{c.verification.status.value}`"
+                if c.verification.rule_name:
+                    proof_badge += f" (`{c.verification.rule_name}`)"
+                est = estimate_monthly_savings(c.target_advice, cost_params) if c.target_advice else None
+                lines.append(f"- {dec_badge} · **Verified Safe:** {proof_badge} · Rule: `{c.rule}`")
+                if c.target_advice:
+                    lines.append(f"  - **Warehouse Impact (`{self.target.value}`):** {c.target_advice.expected_impact}")
+                if est is not None:
+                    lines.append(f"  - **Estimated Savings:** **{est.format_short()}**")
+                lines.append(f"  - **Formal Proof:** {c.verification.reason}")
+                lines.append("")
+                lines.append(f"<details><summary>View verified SQL diff for <code>{f.model_name}</code> (<code>{c.rule}</code>)</summary>")
+                lines.append("")
+                lines.append("**Before (Original compiled SQL):**")
+                lines.append("```sql")
+                lines.append(f.original_sql.strip())
+                lines.append("```")
+                lines.append("")
+                lines.append("**After (Formally verified rewrite):**")
+                lines.append("```sql")
+                lines.append(c.rewritten_sql.strip())
+                lines.append("```")
+                lines.append("</details>")
+                lines.append("")
+
+        if shown == 0:
+            lines.append("_✅ No target-recommended verified rewrites found for the audited models._")
+            lines.append("")
+
+        lines.append("---")
+        if not has_est:
+            if self.target == WarehouseTarget.BIGQUERY_ONDEMAND:
+                tip = "Pass `--table-gb 500 --runs-per-month 30 --cost-per-tb 6.25` for parameterized $/mo estimates."
+            elif self.target == WarehouseTarget.SNOWFLAKE:
+                tip = "Pass `--avg-runtime-sec 60 --warehouse-size M --runs-per-month 30 --credit-price 3.0` for parameterized $/mo estimates."
+            else:
+                tip = "Specify `--target bigquery-ondemand` (with `--table-gb`) or `--target snowflake` (with `--avg-runtime-sec`) for parameterized $/mo estimates."
+            lines.append(f"<sub>Verified 100% locally by `sqlprove` (Z3 SMT + DuckDB, zero warehouse data accessed). {tip}</sub>")
+        else:
+            lines.append(
+                "<sub>Verified 100% locally by `sqlprove` (Z3 SMT + DuckDB, zero warehouse data accessed). "
+                "Dollar amounts are parameterized estimates combining your supplied table/runtime inputs with live cloud benchmark percentages.</sub>"
+            )
         return "\n".join(lines)
 
 
@@ -232,6 +339,7 @@ def audit_dbt_manifest(
                     model_name=model.name,
                     file_path=model.original_file_path,
                     materialized=model.materialized,
+                    original_sql="",
                     unfolded_views=(),
                     skipped_views=(),
                     recommended=(),
@@ -319,6 +427,7 @@ def audit_dbt_manifest(
                 model_name=model.name,
                 file_path=model.original_file_path,
                 materialized=model.materialized,
+                original_sql=model.compiled_sql,
                 unfolded_views=unfolded_views,
                 skipped_views=skipped_views,
                 recommended=rec,

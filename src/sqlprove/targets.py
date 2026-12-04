@@ -39,12 +39,177 @@ class TargetDecision(str, Enum):
 
 
 @dataclass(frozen=True)
+class CostParams:
+    """Explicitly user-supplied parameters for illustrative monthly cost savings estimates.
+
+    Soundness rule: dollar estimates are ONLY emitted when the user explicitly supplies
+    table_gb (BigQuery On-Demand) or avg_runtime_sec (Snowflake), never fabricated.
+    """
+
+    cost_per_tb: float = 6.25  # BigQuery On-Demand list price ($/TiB)
+    credit_price: float = 3.00  # Snowflake Standard list price ($/credit)
+    table_gb: float | None = None
+    avg_runtime_sec: float | None = None
+    warehouse_size: str = "XS"
+    runs_per_month: int = 30
+
+
+SNOWFLAKE_CREDITS_PER_HOUR: dict[str, float] = {
+    "XS": 1.0,
+    "X-SMALL": 1.0,
+    "XSMALL": 1.0,
+    "S": 2.0,
+    "SMALL": 2.0,
+    "M": 4.0,
+    "MEDIUM": 4.0,
+    "L": 8.0,
+    "LARGE": 8.0,
+    "XL": 16.0,
+    "X-LARGE": 16.0,
+    "XLARGE": 16.0,
+    "2XL": 32.0,
+    "2X-LARGE": 32.0,
+    "3XL": 64.0,
+    "3X-LARGE": 64.0,
+    "4XL": 128.0,
+    "4X-LARGE": 128.0,
+}
+
+
+@dataclass(frozen=True)
+class CostEstimate:
+    monthly_usd_saved: float
+    reduction_pct: float
+    basis: str
+
+    def format_short(self) -> str:
+        return f"~${self.monthly_usd_saved:,.2f}/mo (est., -{self.reduction_pct:.1f}% | {self.basis})"
+
+
+@dataclass(frozen=True)
 class TargetRuleAdvice:
     target: WarehouseTarget
     rule_family: str
     decision: TargetDecision
     expected_impact: str
     rationale: str
+    measured_reduction_pct: float | None = None
+
+
+# Measured benchmark reduction % (positive = reduction) mapped to cost dimension:
+#   BIGQUERY_ONDEMAND -> total_bytes_billed reduction %
+#   BIGQUERY_EDITIONS -> total_slot_ms reduction %
+#   SNOWFLAKE         -> execution_time reduction % (billed per compute second)
+#   DUCKDB            -> wall/bytes reduction %
+_MEASURED_PCT: dict[str, dict[WarehouseTarget, float]] = {
+    "collapse_view_dead_left_join_and_nested_distinct": {
+        WarehouseTarget.SNOWFLAKE: 95.9,
+        WarehouseTarget.BIGQUERY_ONDEMAND: 20.0,
+        WarehouseTarget.BIGQUERY_EDITIONS: 5.8,
+        WarehouseTarget.DUCKDB: 71.0,
+    },
+    "drop_redundant_distinct_on_unique_key": {
+        WarehouseTarget.BIGQUERY_EDITIONS: 79.7,
+        WarehouseTarget.BIGQUERY_ONDEMAND: 10.3,
+        WarehouseTarget.SNOWFLAKE: 60.7,
+        WarehouseTarget.DUCKDB: 73.1,
+    },
+    "eliminate_unused_inner_join_fk": {
+        WarehouseTarget.BIGQUERY_EDITIONS: 65.6,
+        WarehouseTarget.BIGQUERY_ONDEMAND: 4.3,
+        WarehouseTarget.SNOWFLAKE: 31.6,
+        WarehouseTarget.DUCKDB: 34.5,
+    },
+    "unwrap_coalesce_bool_true": {
+        WarehouseTarget.BIGQUERY_ONDEMAND: 87.1,
+        WarehouseTarget.BIGQUERY_EDITIONS: 37.5,
+        WarehouseTarget.SNOWFLAKE: 31.3,
+        WarehouseTarget.DUCKDB: 34.3,
+    },
+    "unwrap_not_coalesce_null_safe": {
+        WarehouseTarget.BIGQUERY_ONDEMAND: 78.6,
+        WarehouseTarget.BIGQUERY_EDITIONS: 21.0,
+        WarehouseTarget.DUCKDB: 46.8,
+    },
+    "unwrap_not_coalesce_not_null": {
+        WarehouseTarget.BIGQUERY_ONDEMAND: 78.6,
+        WarehouseTarget.BIGQUERY_EDITIONS: 21.0,
+        WarehouseTarget.DUCKDB: 46.8,
+    },
+    "unwrap_coalesce_neq_sentinel": {
+        WarehouseTarget.BIGQUERY_ONDEMAND: 76.9,
+    },
+    "unwrap_coalesce_eq_null_safe": {
+        WarehouseTarget.BIGQUERY_ONDEMAND: 78.6,
+    },
+    "unwrap_coalesce_eq_not_null": {
+        WarehouseTarget.BIGQUERY_ONDEMAND: 78.6,
+    },
+    "split_or_to_disjoint_union_all_null_safe": {
+        WarehouseTarget.BIGQUERY_EDITIONS: 75.6,
+        WarehouseTarget.DUCKDB: 76.6,
+    },
+    "split_or_to_disjoint_union_all_not_null": {
+        WarehouseTarget.BIGQUERY_EDITIONS: 75.6,
+        WarehouseTarget.DUCKDB: 76.6,
+    },
+    "rewrite_date_extractor_to_range": {
+        WarehouseTarget.BIGQUERY_ONDEMAND: 91.3,
+        WarehouseTarget.BIGQUERY_EDITIONS: 92.5,
+        WarehouseTarget.DUCKDB: 91.0,
+    },
+    "collapse_repeated_cte_union_all": {
+        WarehouseTarget.BIGQUERY_EDITIONS: 61.2,
+        WarehouseTarget.SNOWFLAKE: 70.4,
+    },
+    "collapse_disjoint_union_all_group_by": {
+        WarehouseTarget.BIGQUERY_EDITIONS: 74.8,
+        WarehouseTarget.SNOWFLAKE: 62.7,
+        WarehouseTarget.DUCKDB: 74.0,
+    },
+    "collapse_multi_cte_filtered_agg": {
+        WarehouseTarget.BIGQUERY_EDITIONS: 64.8,
+        WarehouseTarget.SNOWFLAKE: 4.5,
+        WarehouseTarget.DUCKDB: 66.7,
+    },
+}
+
+
+def estimate_monthly_savings(advice: TargetRuleAdvice, params: CostParams | None) -> CostEstimate | None:
+    """Compute an explicitly parameterized monthly dollar savings estimate when user supplies scale inputs.
+
+    Returns None unless the rewrite is RECOMMENDED, has a live measured reduction %, and the user
+    provided the matching scale parameter (`table_gb` for BigQuery On-Demand or `avg_runtime_sec` for Snowflake).
+    """
+    if params is None or advice.decision != TargetDecision.RECOMMENDED:
+        return None
+    pct = advice.measured_reduction_pct
+    if pct is None or pct <= 0 or params.runs_per_month <= 0:
+        return None
+
+    if advice.target == WarehouseTarget.BIGQUERY_ONDEMAND and params.table_gb is not None and params.table_gb > 0:
+        saved_tb = (params.table_gb / 1024.0) * (pct / 100.0) * params.runs_per_month
+        usd = saved_tb * params.cost_per_tb
+        return CostEstimate(
+            monthly_usd_saved=round(usd, 2),
+            reduction_pct=pct,
+            basis=f"{params.table_gb:g} GB/run × {params.runs_per_month} runs/mo × ${params.cost_per_tb:g}/TB",
+        )
+
+    if advice.target == WarehouseTarget.SNOWFLAKE and params.avg_runtime_sec is not None and params.avg_runtime_sec > 0:
+        wh = params.warehouse_size.strip().upper()
+        cph = SNOWFLAKE_CREDITS_PER_HOUR.get(wh)
+        if cph is None:
+            return None
+        saved_credits = (params.avg_runtime_sec / 3600.0) * cph * (pct / 100.0) * params.runs_per_month
+        usd = saved_credits * params.credit_price
+        return CostEstimate(
+            monthly_usd_saved=round(usd, 2),
+            reduction_pct=pct,
+            basis=f"{params.avg_runtime_sec:g}s/run on {wh} ({cph:g} cr/hr) × {params.runs_per_month} runs/mo × ${params.credit_price:g}/cr",
+        )
+
+    return None
 
 
 def normalize_rule_family(rule: str) -> str:
@@ -473,10 +638,12 @@ def evaluate_rule_for_target(rule: str, target: WarehouseTarget | str) -> Target
             rationale="Fail-safe: no live cloud benchmark entry for this rule on the selected target.",
         )
     decision, impact, rationale = family_map[tgt]
+    pct = _MEASURED_PCT.get(family, {}).get(tgt)
     return TargetRuleAdvice(
         target=tgt,
         rule_family=family,
         decision=decision,
         expected_impact=impact,
         rationale=rationale,
+        measured_reduction_pct=pct,
     )
