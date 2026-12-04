@@ -1,0 +1,581 @@
+{
+  "total_verified_pairs_fuzzed": 57,
+  "algebraically_proven_pairs": 32,
+  "bounded_verified_pairs": 25,
+  "total_randomized_tables_trials": 15700,
+  "max_rows_per_table": 8,
+  "false_positives": 0,
+  "elapsed_seconds": 283.71,
+  "pairs": [
+    {
+      "name": "A1_dead_left_join_pk",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A1_dead_left_join_unique_rhs",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A1_dead_left_join_groupby_cte",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A1_dead_left_join_unique_rhs",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A2_dead_inner_join_not_null_fk",
+      "schema_profile": "events_fk_not_null",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A2_dead_inner_join_with_fk",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A3a_redundant_distinct_groupby",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A3a_redundant_distinct_with_group_by",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A3b_redundant_distinct_not_null_pk",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A3b_redundant_distinct_on_non_null_unique_key",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A4_cal_itp_tides_view_collapse",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A4_view_dead_left_join_and_nested_distinct",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A5_coalesce_bool_true",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A5_coalesce_where_unwrap",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A5_coalesce_neq_sentinel",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A5_coalesce_where_unwrap",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A5_not_coalesce_not_null",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A5_coalesce_where_unwrap",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A5_not_coalesce_null_safe",
+      "schema_profile": "events_nullable_all",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A5_coalesce_where_unwrap",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A6_or_to_union_all_null_safe",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A6_or_to_disjoint_union_all",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A6_or_to_union_all_not_null",
+      "schema_profile": "events_ts_not_null",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A6_or_to_disjoint_union_all_not_null",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A7_extract_year_month_day",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A7_date_extractor_to_range",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A7_strftime_year_month",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A7_date_extractor_to_range",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A7_date_trunc_day_lte",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A7_date_extractor_to_range",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A7_date_trunc_day_gte",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A7_date_extractor_to_range",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A8_quickbooks_2x_cte_union_all",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A8_repeated_source_union_all_cross_join",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "A9_disjoint_union_all_groupby_3x",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A9_disjoint_union_all_group_by_collapse",
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Z3_multi_cte_filtered_agg_not_null",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Z3_multi_cte_filtered_agg_nullable_guarded",
+      "schema_profile": "events_nullable_all",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Z3_snowplow_rn1_pushdown_left_join",
+      "schema_profile": "snowplow_consents",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Z3_not_in_to_not_exists_not_null",
+      "schema_profile": "events_blocked_not_null",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Z3_nullable_fk_inner_join_to_is_not_null",
+      "schema_profile": "events_fk_nullable",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Z3_overlapping_union_all_unpivot_values",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Z3_union_distinct_to_or_on_pk",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 500,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q01",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q03",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q04",
+      "schema_profile": "events_fk_not_null",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q05",
+      "schema_profile": "events_fk_nullable",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q07",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q08",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q09",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A3b_redundant_distinct_on_non_null_unique_key",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q12",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A3a_redundant_distinct_with_group_by",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q13",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q15",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q16",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q17",
+      "schema_profile": "events_nullable_all",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q18",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q19",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A9_disjoint_union_all_group_by_collapse",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q20",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q21",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q22",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q23",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A5_coalesce_where_unwrap",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q24",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A5_coalesce_where_unwrap",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q25",
+      "schema_profile": "events_nullable_all",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A5_coalesce_where_unwrap",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q26",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A5_coalesce_where_unwrap",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q27",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A5_coalesce_where_unwrap",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q28",
+      "schema_profile": "events_uk",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q30",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A6_or_to_disjoint_union_all",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q31",
+      "schema_profile": "events_ts_not_null",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A6_or_to_disjoint_union_all_not_null",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q32",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A7_date_extractor_to_range",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q33",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A7_date_extractor_to_range",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q34",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A7_date_extractor_to_range",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q35",
+      "schema_profile": "events_uk",
+      "proof_status": "ALGEBRAICALLY_PROVEN",
+      "proof_rule": "A7_date_extractor_to_range",
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q37",
+      "schema_profile": "events_blocked_not_null",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q38",
+      "schema_profile": "snowplow_consents",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    },
+    {
+      "name": "Day5_Q39",
+      "schema_profile": "snowplow_consents",
+      "proof_status": "BOUNDED_VERIFIED",
+      "proof_rule": null,
+      "trials": 100,
+      "max_rows_per_table": 8,
+      "false_positive": false,
+      "failure_detail": null
+    }
+  ]
+}

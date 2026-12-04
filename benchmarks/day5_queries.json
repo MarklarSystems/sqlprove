@@ -1,0 +1,322 @@
+[
+  {
+    "id": "Q01",
+    "category": "dead_join",
+    "source_repo": "cal_itp_data_infra / dbt_general",
+    "description": "Dead LEFT JOIN with schema.yml unique PK on dim_accounts",
+    "schema_profile": "events_uk",
+    "sql": "SELECT e.event_id, e.amount FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.status = 'paid'"
+  },
+  {
+    "id": "Q02",
+    "category": "dead_join",
+    "source_repo": "dbt_general (untested dim model)",
+    "description": "Unused LEFT JOIN where RHS dim_accounts has NO unique constraint",
+    "schema_profile": "events_no_uk",
+    "sql": "SELECT e.event_id, e.amount FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.status = 'paid'"
+  },
+  {
+    "id": "Q03",
+    "category": "dead_join_view",
+    "source_repo": "cal_itp_data_infra (tides_publication_feeds -> organizations)",
+    "description": "View with DISTINCT + LEFT JOIN GROUP BY CTE consumed by outer SELECT DISTINCT",
+    "schema_profile": "events_uk",
+    "sql": "WITH feed_days AS (SELECT DISTINCT user_id, dim_id FROM events), feed_meta AS (SELECT dim_id, MAX(region_id) AS max_reg FROM dim_accounts GROUP BY dim_id), v AS (SELECT fd.user_id, fm.max_reg FROM feed_days fd LEFT JOIN feed_meta fm ON fd.dim_id = fm.dim_id) SELECT DISTINCT user_id FROM v WHERE user_id IS NOT NULL"
+  },
+  {
+    "id": "Q04",
+    "category": "dead_join",
+    "source_repo": "jaffle-shop (order_items -> orders FK)",
+    "description": "Unused INNER JOIN where FK is NOT NULL and parent is UNIQUE",
+    "schema_profile": "events_fk_not_null",
+    "sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id"
+  },
+  {
+    "id": "Q05",
+    "category": "dead_join",
+    "source_repo": "cal_itp_data_infra (nullable FK)",
+    "description": "Unused INNER JOIN where FK column dim_id IS NULLABLE",
+    "schema_profile": "events_fk_nullable",
+    "sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id"
+  },
+  {
+    "id": "Q06",
+    "category": "dead_join",
+    "source_repo": "dbt_general (no relationships test)",
+    "description": "Unused INNER JOIN where dim_id is NOT NULL but NO foreign key exists",
+    "schema_profile": "events_uk",
+    "sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id"
+  },
+  {
+    "id": "Q07",
+    "category": "join_predicate",
+    "source_repo": "fivetran_dbt_shopify / dbt_general",
+    "description": "LEFT JOIN with filter inside ON clause (moving to WHERE drops unmatched rows)",
+    "schema_profile": "events_uk",
+    "sql": "SELECT e.event_id, d.value_type FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id AND d.region_id = 1"
+  },
+  {
+    "id": "Q08",
+    "category": "join_predicate",
+    "source_repo": "cal_itp_data_infra (int_gtfs_rt__daily_url_index)",
+    "description": "LEFT JOIN whose RHS column is filtered with IN in WHERE (null-rejecting)",
+    "schema_profile": "events_uk",
+    "sql": "SELECT e.event_id, d.value_type FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE d.value_type IN ('tier_1', 'tier_2')"
+  },
+  {
+    "id": "Q09",
+    "category": "distinct",
+    "source_repo": "snowplow_dbt_unified (snowplow_unified_consent_cmp_stats)",
+    "description": "SELECT DISTINCT projecting NOT NULL UNIQUE event_id",
+    "schema_profile": "events_uk",
+    "sql": "SELECT DISTINCT event_id, user_id, amount FROM events WHERE status = 'paid'"
+  },
+  {
+    "id": "Q10",
+    "category": "distinct",
+    "source_repo": "dbt_general (nullable unique column)",
+    "description": "SELECT DISTINCT on a NULLABLE UNIQUE column (multiple NULLs allowed!)",
+    "schema_profile": "nullable_uk",
+    "sql": "SELECT DISTINCT dim_id, value_type FROM dim_accounts"
+  },
+  {
+    "id": "Q11",
+    "category": "distinct",
+    "source_repo": "tuva_core (acute_inpatient__generate_encounter_id)",
+    "description": "SELECT DISTINCT on non-unique user_id and status",
+    "schema_profile": "events_uk",
+    "sql": "SELECT DISTINCT user_id, status FROM events WHERE amount > 0"
+  },
+  {
+    "id": "Q12",
+    "category": "distinct",
+    "source_repo": "dbt_general",
+    "description": "SELECT DISTINCT combined with GROUP BY projecting all group keys",
+    "schema_profile": "events_uk",
+    "sql": "SELECT DISTINCT user_id, COUNT(*) AS n FROM events GROUP BY user_id"
+  },
+  {
+    "id": "Q13",
+    "category": "distinct",
+    "source_repo": "dbt_general",
+    "description": "SELECT DISTINCT projecting only a subset of GROUP BY keys",
+    "schema_profile": "events_uk",
+    "sql": "SELECT DISTINCT user_id FROM events GROUP BY user_id, status"
+  },
+  {
+    "id": "Q14",
+    "category": "aggregation",
+    "source_repo": "fivetran_dbt_shopify (int_shopify_gql__discounts_abandoned_checkouts)",
+    "description": "COUNT(DISTINCT dim_id) on nullable non-unique column",
+    "schema_profile": "events_nullable_all",
+    "sql": "SELECT user_id, COUNT(DISTINCT dim_id) AS n_dims FROM events GROUP BY user_id"
+  },
+  {
+    "id": "Q15",
+    "category": "multi_scan",
+    "source_repo": "fivetran_dbt_quickbooks (int_quickbooks__bill_double_entry)",
+    "description": "Repeated multi-join CTE in 2x UNION ALL for debit/credit double-entry",
+    "schema_profile": "events_uk",
+    "sql": "WITH joined AS (SELECT e.event_id, e.user_id, e.dim_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.amount IS NOT NULL) SELECT event_id, user_id AS acct_id, amount, 'debit' AS tx_type FROM joined UNION ALL SELECT event_id, dim_id AS acct_id, amount, 'credit' AS tx_type FROM joined"
+  },
+  {
+    "id": "Q16",
+    "category": "multi_scan",
+    "source_repo": "bqbooster / cal_itp (NOT NULL group key)",
+    "description": "2x filtered GROUP BY CTEs LEFT JOINed on NOT NULL user_id",
+    "schema_profile": "events_uk",
+    "sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id"
+  },
+  {
+    "id": "Q17",
+    "category": "multi_scan",
+    "source_repo": "bqbooster / cal_itp (NULLABLE group key trap)",
+    "description": "2x filtered GROUP BY CTEs LEFT JOINed on NULLABLE user_id",
+    "schema_profile": "events_nullable_all",
+    "sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id"
+  },
+  {
+    "id": "Q18",
+    "category": "multi_scan",
+    "source_repo": "cal_itp_data_infra (int_ntd_rr20_financial_total_exp)",
+    "description": "3x filtered GROUP BY CTEs LEFT JOINed on NOT NULL user_id",
+    "schema_profile": "events_uk",
+    "sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id), pend AS (SELECT user_id, SUM(amount) AS pend_amt FROM events WHERE status = 'pending' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt, pe.pend_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id LEFT JOIN pend pe ON p.user_id = pe.user_id"
+  },
+  {
+    "id": "Q19",
+    "category": "multi_scan",
+    "source_repo": "cal_itp_data_infra (fct_ntd_rr20_service_checks)",
+    "description": "3-branch UNION ALL over same table with mutually exclusive status filters",
+    "schema_profile": "events_uk",
+    "sql": "SELECT user_id, 'paid_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'paid' AND amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'pend_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'pending' AND amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'ref_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'refunded' AND amount > 10 GROUP BY user_id"
+  },
+  {
+    "id": "Q20",
+    "category": "multi_scan",
+    "source_repo": "cal_itp_data_infra (overlapping validation checks)",
+    "description": "2-branch UNION ALL over same table with OVERLAPPING filters (CASE WHEN drops overlap!)",
+    "schema_profile": "events_uk",
+    "sql": "SELECT user_id, 'hi_amt' AS rule, COUNT(*) AS cnt FROM events WHERE amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'is_paid' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'paid' GROUP BY user_id"
+  },
+  {
+    "id": "Q21",
+    "category": "union_distinct",
+    "source_repo": "brooklyn_dbt_artifacts / dbt_general",
+    "description": "UNION (DISTINCT) of two overlapping filters on same table",
+    "schema_profile": "events_uk",
+    "sql": "SELECT event_id, user_id FROM events WHERE amount > 10 UNION SELECT event_id, user_id FROM events WHERE status = 'paid'"
+  },
+  {
+    "id": "Q22",
+    "category": "self_join_agg",
+    "source_repo": "tuva_core (acute_inpatient__generate_encounter_id)",
+    "description": "GROUP BY bounds CTE self-joined to filtered base table (pushing WHERE inside CTE changes MIN/MAX!)",
+    "schema_profile": "events_uk",
+    "sql": "WITH bounds AS (SELECT user_id, MIN(amount) AS min_amt, MAX(amount) AS max_amt FROM events GROUP BY user_id) SELECT e.event_id, e.user_id, b.min_amt, b.max_amt FROM events e INNER JOIN bounds b ON e.user_id = b.user_id WHERE e.status = 'paid'"
+  },
+  {
+    "id": "Q23",
+    "category": "coalesce_pruning",
+    "source_repo": "fivetran_dbt_shopify (int_shopify_gql__customer)",
+    "description": "WHERE COALESCE(is_default, FALSE) on nullable BOOL",
+    "schema_profile": "events_uk",
+    "sql": "SELECT event_id, amount FROM events WHERE COALESCE(is_default, FALSE)"
+  },
+  {
+    "id": "Q24",
+    "category": "coalesce_pruning",
+    "source_repo": "fivetran_dbt_netsuite (with not_null test)",
+    "description": "WHERE NOT COALESCE(is_deleted, FALSE) where is_deleted IS NOT NULL",
+    "schema_profile": "events_uk",
+    "sql": "SELECT event_id, amount FROM events WHERE NOT COALESCE(is_deleted, FALSE)"
+  },
+  {
+    "id": "Q25",
+    "category": "coalesce_pruning",
+    "source_repo": "fivetran_dbt_quickbooks / netsuite (nullable _fivetran_deleted)",
+    "description": "WHERE NOT COALESCE(is_deleted, FALSE) where is_deleted IS NULLABLE",
+    "schema_profile": "events_nullable_all",
+    "sql": "SELECT event_id, amount FROM events WHERE NOT COALESCE(is_deleted, FALSE)"
+  },
+  {
+    "id": "Q26",
+    "category": "coalesce_pruning",
+    "source_repo": "fivetran_dbt_shopify (int_shopify_gql__discounts_abandoned_checkouts)",
+    "description": "WHERE COALESCE(value_type, '') <> '' on nullable STRING",
+    "schema_profile": "events_uk",
+    "sql": "SELECT dim_id, value_type FROM dim_accounts WHERE COALESCE(value_type, '') <> ''"
+  },
+  {
+    "id": "Q27",
+    "category": "coalesce_pruning",
+    "source_repo": "fivetran_dbt_shopify (sentinel equality trap)",
+    "description": "WHERE COALESCE(value_type, '') = '' on nullable STRING",
+    "schema_profile": "events_uk",
+    "sql": "SELECT dim_id, value_type FROM dim_accounts WHERE COALESCE(value_type, '') = ''"
+  },
+  {
+    "id": "Q28",
+    "category": "null_logic",
+    "source_repo": "dbt_general",
+    "description": "WHERE amount = 1 OR amount <> 1 on nullable INT (not a tautology!)",
+    "schema_profile": "events_uk",
+    "sql": "SELECT event_id, amount FROM events WHERE amount = 1 OR amount <> 1"
+  },
+  {
+    "id": "Q29",
+    "category": "null_logic",
+    "source_repo": "fivetran_dbt_quickbooks / dbt_general",
+    "description": "SUM(amount) + SUM(bonus) vs SUM(amount + bonus) on nullable columns",
+    "schema_profile": "events_uk",
+    "sql": "SELECT user_id, SUM(amount) + SUM(bonus) AS total FROM events GROUP BY user_id"
+  },
+  {
+    "id": "Q30",
+    "category": "partition_pruning",
+    "source_repo": "bqbooster_dbt_bigquery_monitoring (write_only_tables)",
+    "description": "Disjunctive OR across NULLABLE timestamp partition col and user_id",
+    "schema_profile": "events_uk",
+    "sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' OR user_id = 42"
+  },
+  {
+    "id": "Q31",
+    "category": "partition_pruning",
+    "source_repo": "bqbooster_dbt_bigquery_monitoring (NOT NULL partition col)",
+    "description": "Disjunctive OR across NOT NULL timestamp partition col and user_id",
+    "schema_profile": "events_ts_not_null",
+    "sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' OR user_id = 42"
+  },
+  {
+    "id": "Q32",
+    "category": "partition_pruning",
+    "source_repo": "cal_itp_data_infra / TPC-DS",
+    "description": "EXTRACT(YEAR/MONTH/DAY FROM created_at) blocking partition pruning",
+    "schema_profile": "events_uk",
+    "sql": "SELECT event_id, amount FROM events WHERE EXTRACT(YEAR FROM created_at) = 2025 AND EXTRACT(MONTH FROM created_at) = 12 AND EXTRACT(DAY FROM created_at) >= 20"
+  },
+  {
+    "id": "Q33",
+    "category": "partition_pruning",
+    "source_repo": "cal_itp_data_infra / fivetran_dbt_salesforce",
+    "description": "STRFTIME(created_at, '%Y-%m') = '2025-12' blocking partition pruning",
+    "schema_profile": "events_uk",
+    "sql": "SELECT event_id, amount FROM events WHERE STRFTIME(created_at, '%Y-%m') = '2025-12'"
+  },
+  {
+    "id": "Q34",
+    "category": "partition_pruning",
+    "source_repo": "bqbooster_dbt_bigquery_monitoring (storage_billing_per_hour)",
+    "description": "DATE_TRUNC('day', created_at) <= TIMESTAMP '2025-12-20 00:00:00' (off-by-one trap!)",
+    "schema_profile": "events_uk",
+    "sql": "SELECT event_id, amount FROM events WHERE DATE_TRUNC('day', created_at) <= TIMESTAMP '2025-12-20 00:00:00'"
+  },
+  {
+    "id": "Q35",
+    "category": "partition_pruning",
+    "source_repo": "bqbooster_dbt_bigquery_monitoring (compute_billing_per_hour)",
+    "description": "DATE_TRUNC('day', created_at) >= TIMESTAMP '2025-12-20 00:00:00'",
+    "schema_profile": "events_uk",
+    "sql": "SELECT event_id, amount FROM events WHERE DATE_TRUNC('day', created_at) >= TIMESTAMP '2025-12-20 00:00:00'"
+  },
+  {
+    "id": "Q36",
+    "category": "subquery_anti_join",
+    "source_repo": "dbt_general (nullable blocked list)",
+    "description": "NOT IN subquery where blocked.user_id IS NULLABLE",
+    "schema_profile": "events_uk",
+    "sql": "SELECT event_id, amount FROM events WHERE user_id NOT IN (SELECT b.user_id FROM blocked b)"
+  },
+  {
+    "id": "Q37",
+    "category": "subquery_anti_join",
+    "source_repo": "dbt_general (NOT NULL blocked list)",
+    "description": "NOT IN subquery where both user_id columns are NOT NULL",
+    "schema_profile": "events_blocked_not_null",
+    "sql": "SELECT event_id, amount FROM events WHERE user_id NOT IN (SELECT b.user_id FROM blocked b)"
+  },
+  {
+    "id": "Q38",
+    "category": "window_pushdown",
+    "source_repo": "snowplow_dbt_web (snowplow_web_consent_users)",
+    "description": "Push (lc.rn = 1 OR lc.user_id IS NULL) through LEFT JOIN with tie-free ROW_NUMBER()",
+    "schema_profile": "snowplow_consents",
+    "sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id WHERE lc.rn = 1 OR lc.user_id IS NULL"
+  },
+  {
+    "id": "Q39",
+    "category": "window_pushdown",
+    "source_repo": "snowplow_dbt_web (rn = 2 edge trap)",
+    "description": "WHERE (lc.rn = 2 OR lc.user_id IS NULL) outside LEFT JOIN (cannot safely push rn = 2 inside!)",
+    "schema_profile": "snowplow_consents",
+    "sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id WHERE lc.rn = 2 OR lc.user_id IS NULL"
+  },
+  {
+    "id": "Q40",
+    "category": "aggregation",
+    "source_repo": "brooklyn_dbt_artifacts / dbt_general",
+    "description": "COUNT(*) vs COUNT(nullable amount) + HAVING COUNT(*) > 1",
+    "schema_profile": "events_uk",
+    "sql": "SELECT user_id, COUNT(*) AS cnt, SUM(amount) AS total_amt FROM events GROUP BY user_id HAVING COUNT(*) > 1"
+  }
+]

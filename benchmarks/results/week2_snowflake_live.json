@@ -1,0 +1,129 @@
+{
+  "engine": "Snowflake (30-Day Free Trial, X-SMALL warehouse, USE_CACHED_RESULT=FALSE, live run)",
+  "cost_usd": 0.0,
+  "date": "2026-12-04",
+  "scale": "6,000,000 rows/fact table (~790 MB scanned/full scan, ~100 micro-partitions), 500,000 dims rows (~120 MB), ORDER BY clustered tables",
+  "results": [
+    {
+      "case_id": "C01_A4",
+      "rule": "A4 (ALGEBRAICALLY_PROVEN)",
+      "repo": "cal_itp_data_infra",
+      "before_mb_scanned": 909.2,
+      "after_mb_scanned": 789.7,
+      "bytes_saved_pct": 13.1,
+      "before_ms": 1145,
+      "after_ms": 47,
+      "time_saved_pct": 95.9
+    },
+    {
+      "case_id": "C02_A3B",
+      "rule": "A3b (ALGEBRAICALLY_PROVEN)",
+      "repo": "snowplow_dbt_web / unified",
+      "before_mb_scanned": 789.7,
+      "after_mb_scanned": 789.7,
+      "bytes_saved_pct": 0.0,
+      "before_ms": 704,
+      "after_ms": 277,
+      "time_saved_pct": 60.7
+    },
+    {
+      "case_id": "C03_A2",
+      "rule": "A2 (ALGEBRAICALLY_PROVEN)",
+      "repo": "jaffle-shop",
+      "before_mb_scanned": 909.2,
+      "after_mb_scanned": 789.7,
+      "bytes_saved_pct": 13.1,
+      "before_ms": 364,
+      "after_ms": 249,
+      "time_saved_pct": 31.6
+    },
+    {
+      "case_id": "C04_A5_BOOL",
+      "rule": "A5 (ALGEBRAICALLY_PROVEN)",
+      "repo": "fivetran_dbt_shopify",
+      "before_mb_scanned": 29.6,
+      "after_mb_scanned": 29.6,
+      "bytes_saved_pct": 0.0,
+      "before_ms": 48,
+      "after_ms": 33,
+      "time_saved_pct": 31.3
+    },
+    {
+      "case_id": "C05_A5_DEL",
+      "rule": "A5 (ALGEBRAICALLY_PROVEN)",
+      "repo": "fivetran_dbt_hubspot / netsuite / salesforce",
+      "before_mb_scanned": 713.7,
+      "after_mb_scanned": 743.0,
+      "bytes_saved_pct": -4.1,
+      "before_ms": 77,
+      "after_ms": 65,
+      "time_saved_pct": 15.6
+    },
+    {
+      "case_id": "C06_A5_STR",
+      "rule": "A5 (ALGEBRAICALLY_PROVEN)",
+      "repo": "cal_itp_data_infra / fivetran_dbt_shopify",
+      "before_mb_scanned": 501.9,
+      "after_mb_scanned": 501.9,
+      "bytes_saved_pct": 0.0,
+      "before_ms": 67,
+      "after_ms": 60,
+      "time_saved_pct": 10.4
+    },
+    {
+      "case_id": "C07_A6_OR",
+      "rule": "A6 (ALGEBRAICALLY_PROVEN)",
+      "repo": "bqbooster_dbt_bigquery_monitoring",
+      "before_mb_scanned": 789.7,
+      "after_mb_scanned": 919.7,
+      "bytes_saved_pct": -16.5,
+      "before_ms": 214,
+      "after_ms": 218,
+      "time_saved_pct": -1.9
+    },
+    {
+      "case_id": "C08_A7_DATE",
+      "rule": "A7 (ALGEBRAICALLY_PROVEN)",
+      "repo": "fivetran_dbt_* / tuva / cal_itp",
+      "before_mb_scanned": 257.7,
+      "after_mb_scanned": 249.6,
+      "bytes_saved_pct": 3.1,
+      "before_ms": 65,
+      "after_ms": 57,
+      "time_saved_pct": 12.3
+    },
+    {
+      "case_id": "C09_A8_CTE",
+      "rule": "A8 (ALGEBRAICALLY_PROVEN)",
+      "repo": "fivetran_dbt_quickbooks (5 models) / zendesk",
+      "before_mb_scanned": 909.2,
+      "after_mb_scanned": 909.2,
+      "bytes_saved_pct": 0.0,
+      "before_ms": 1300,
+      "after_ms": 385,
+      "time_saved_pct": 70.4
+    },
+    {
+      "case_id": "C10_A9_UNION",
+      "rule": "BOUNDED_VERIFIED (A9 pattern)",
+      "repo": "multi-branch KPI rollups",
+      "before_mb_scanned": 3158.8,
+      "after_mb_scanned": 789.7,
+      "bytes_saved_pct": 75.0,
+      "before_ms": 943,
+      "after_ms": 352,
+      "time_saved_pct": 62.7
+    },
+    {
+      "case_id": "C11_P1C_COND",
+      "rule": "BOUNDED_VERIFIED (P1c)",
+      "repo": "multi-CTE filtered metric rollups",
+      "before_mb_scanned": 2369.1,
+      "after_mb_scanned": 789.7,
+      "bytes_saved_pct": 66.7,
+      "before_ms": 381,
+      "after_ms": 364,
+      "time_saved_pct": 4.5
+    }
+  ]
+}

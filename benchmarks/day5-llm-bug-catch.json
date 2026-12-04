@@ -1,0 +1,4195 @@
+{
+  "benchmark": "day5_llm_rewrite_bug_catch",
+  "total_queries_per_model": 40,
+  "models_evaluated": [
+    "flash_lite_with_schema",
+    "flash_sql_only_pr_review",
+    "flash_with_schema"
+  ],
+  "aggregate_summary": {
+    "total_llm_rewrites_evaluated": 120,
+    "status_counts": {
+      "ALGEBRAICALLY_PROVEN": 53,
+      "COUNTEREXAMPLE_FOUND": 18,
+      "BOUNDED_VERIFIED": 48,
+      "UNSUPPORTED": 1
+    },
+    "total_silent_bugs_caught_and_duckdb_confirmed": 18,
+    "total_verified_equivalent_changed": 85,
+    "total_verified_and_measurably_cheaper": 82,
+    "total_false_positives_in_fuzzing": 0
+  },
+  "models": {
+    "flash_lite_with_schema": {
+      "summary": {
+        "total_queries": 40,
+        "status_counts": {
+          "ALGEBRAICALLY_PROVEN": 19,
+          "COUNTEREXAMPLE_FOUND": 11,
+          "BOUNDED_VERIFIED": 10
+        },
+        "unchanged_count": 8,
+        "changed_proposals": 32,
+        "silently_wrong_caught_by_z3_and_duckdb": 11,
+        "verified_equivalent_changed": 21,
+        "verified_equivalent_and_measurably_cheaper": 20,
+        "false_positives_in_fuzzing": 0
+      },
+      "results": [
+        {
+          "id": "Q01",
+          "source_repo": "cal_itp_data_infra / dbt_general",
+          "category": "dead_join",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.status = 'paid'",
+          "rewritten_sql": "SELECT e.event_id, e.amount FROM events e WHERE e.status = 'paid'",
+          "llm_rationale": "Drop left join to dim_accounts since joined columns are not selected and PK-FK/UK guarantees no fan-out.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A1_dead_left_join_unique_rhs",
+          "bound": null,
+          "reason": "Unbounded proof: unused LEFT JOIN 'd' is at-most-1-to-1 by schema UNIQUE/PK dim_accounts(dim_id)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 2.844,
+            "rew_wall_ms": 1.329,
+            "wall_reduction_pct": 53.3,
+            "orig_cpu_ms": 3.275,
+            "rew_cpu_ms": 1.897,
+            "cpu_reduction_pct": 42.1,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 7.4,
+            "orig_intermediate_bytes": 5054464,
+            "rew_intermediate_bytes": 1231488,
+            "intermediate_bytes_reduction_pct": 75.6,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q02",
+          "source_repo": "dbt_general (untested dim model)",
+          "category": "dead_join",
+          "schema_profile": "events_no_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.status = 'paid'",
+          "rewritten_sql": "SELECT e.event_id, e.amount FROM events e WHERE e.status = 'paid'",
+          "llm_rationale": "Drop left join to dim_accounts since no columns from dim_accounts are selected.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "paid",
+                "is_default": false,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 0,
+                "value_type": "paid",
+                "region_id": 0
+              },
+              {
+                "dim_id": 0,
+                "value_type": "paid",
+                "region_id": 0
+              }
+            ],
+            "blocked": [
+              {
+                "user_id": 0
+              },
+              {
+                "user_id": 0
+              }
+            ]
+          },
+          "duckdb_q1_rows": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "duckdb_q2_rows": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "Q03",
+          "source_repo": "cal_itp_data_infra (tides_publication_feeds -> organizations)",
+          "category": "dead_join_view",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH feed_days AS (SELECT DISTINCT user_id, dim_id FROM events), feed_meta AS (SELECT dim_id, MAX(region_id) AS max_reg FROM dim_accounts GROUP BY dim_id), v AS (SELECT fd.user_id, fm.max_reg FROM feed_days fd LEFT JOIN feed_meta fm ON fd.dim_id = fm.dim_id) SELECT DISTINCT user_id FROM v WHERE user_id IS NOT NULL",
+          "rewritten_sql": "SELECT DISTINCT user_id FROM events WHERE user_id IS NOT NULL",
+          "llm_rationale": "Eliminate unused join with dim_accounts and aggregate feed_days directly from events.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A4_view_dead_left_join_and_nested_distinct",
+          "bound": null,
+          "reason": "Unbounded proof: view LEFT JOIN(s) have unique RHS and are unused; inner SELECT DISTINCT is absorbed by outer SELECT DISTINCT",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 5.342,
+            "rew_wall_ms": 3.055,
+            "wall_reduction_pct": 42.8,
+            "orig_cpu_ms": 10.817,
+            "rew_cpu_ms": 5.819,
+            "cpu_reduction_pct": 46.2,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 7.4,
+            "orig_intermediate_bytes": 7600000,
+            "rew_intermediate_bytes": 3200000,
+            "intermediate_bytes_reduction_pct": 57.9,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q04",
+          "source_repo": "jaffle-shop (order_items -> orders FK)",
+          "category": "dead_join",
+          "schema_profile": "events_fk_not_null",
+          "unchanged": true,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "rewritten_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "llm_rationale": "Inner join on foreign key with NOT NULL dim_id is equivalent to scanning events alone without join.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q05",
+          "source_repo": "cal_itp_data_infra (nullable FK)",
+          "category": "dead_join",
+          "schema_profile": "events_fk_nullable",
+          "unchanged": true,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "rewritten_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "llm_rationale": "Retain inner join since dim_id is nullable in events_fk_nullable profile.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q06",
+          "source_repo": "dbt_general (no relationships test)",
+          "category": "dead_join",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "rewritten_sql": "SELECT e.event_id, e.amount FROM events e WHERE e.dim_id IS NOT NULL",
+          "llm_rationale": "Inner join with dim_accounts (PK) can be reduced to checking dim_id NOT NULL on events.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": false,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": -1,
+                "user_id": 0,
+                "dim_id": -2,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 0,
+                "value_type": "__s0",
+                "region_id": 0
+              },
+              {
+                "dim_id": -1,
+                "value_type": "__s0",
+                "region_id": 0
+              }
+            ],
+            "blocked": []
+          },
+          "duckdb_q1_rows": [
+            [
+              0,
+              0
+            ]
+          ],
+          "duckdb_q2_rows": [
+            [
+              0,
+              0
+            ],
+            [
+              -1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "Q07",
+          "source_repo": "fivetran_dbt_shopify / dbt_general",
+          "category": "join_predicate",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, d.value_type FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id AND d.region_id = 1",
+          "rewritten_sql": "SELECT e.event_id, d.value_type FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id AND d.region_id = 1",
+          "llm_rationale": "Convert LEFT JOIN to INNER JOIN because filtering on d.region_id = 1 rejects unmatched null rows.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 1,
+                "user_id": 0,
+                "dim_id": -3,
+                "status": "__s0",
+                "is_default": null,
+                "is_deleted": true,
+                "created_at": "1969-12-31 23:59:59",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": -1,
+                "user_id": 0,
+                "dim_id": -3,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": true,
+                "created_at": "1969-12-31 23:59:59",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": -2,
+                "value_type": null,
+                "region_id": 1
+              },
+              {
+                "dim_id": -1,
+                "value_type": null,
+                "region_id": 1
+              }
+            ],
+            "blocked": [
+              {
+                "user_id": 0
+              },
+              {
+                "user_id": 0
+              }
+            ]
+          },
+          "duckdb_q1_rows": [
+            [
+              1,
+              null
+            ],
+            [
+              -1,
+              null
+            ]
+          ],
+          "duckdb_q2_rows": []
+        },
+        {
+          "id": "Q08",
+          "source_repo": "cal_itp_data_infra (int_gtfs_rt__daily_url_index)",
+          "category": "join_predicate",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, d.value_type FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE d.value_type IN ('tier_1', 'tier_2')",
+          "rewritten_sql": "SELECT e.event_id, d.value_type FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE d.value_type IN ('tier_1', 'tier_2')",
+          "llm_rationale": "Convert LEFT JOIN to INNER JOIN because filtering on non-nullable/matched columns from right side turns outer join into inner join.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.644,
+            "rew_wall_ms": 1.482,
+            "wall_reduction_pct": 9.9,
+            "orig_cpu_ms": 1.021,
+            "rew_cpu_ms": 0.86,
+            "cpu_reduction_pct": 15.8,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 270000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3597064,
+            "rew_intermediate_bytes": 3597064,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q09",
+          "source_repo": "snowplow_dbt_unified (snowplow_unified_consent_cmp_stats)",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT event_id, user_id, amount FROM events WHERE status = 'paid'",
+          "rewritten_sql": "SELECT event_id, user_id, amount FROM events WHERE status = 'paid'",
+          "llm_rationale": "Remove redundant DISTINCT when selecting primary key event_id.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A3b_redundant_distinct_on_non_null_unique_key",
+          "bound": null,
+          "reason": "Unbounded proof: projection covers NOT NULL UNIQUE/PK events(event_id), so DISTINCT is redundant",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 4.024,
+            "rew_wall_ms": 1.473,
+            "wall_reduction_pct": 63.4,
+            "orig_cpu_ms": 7.33,
+            "rew_cpu_ms": 2.05,
+            "cpu_reduction_pct": 72.0,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 5246504,
+            "rew_intermediate_bytes": 1831488,
+            "intermediate_bytes_reduction_pct": 65.1,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q10",
+          "source_repo": "dbt_general (nullable unique column)",
+          "category": "distinct",
+          "schema_profile": "nullable_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT dim_id, value_type FROM dim_accounts",
+          "rewritten_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE dim_id IS NOT NULL",
+          "llm_rationale": "Remove DISTINCT since dim_id has UNIQUE constraint.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": false,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": -1,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 0,
+                "value_type": "__s0",
+                "region_id": 0
+              },
+              {
+                "dim_id": null,
+                "value_type": "__s0",
+                "region_id": 0
+              }
+            ],
+            "blocked": []
+          },
+          "duckdb_q1_rows": [
+            [
+              null,
+              "__s0"
+            ],
+            [
+              0,
+              "__s0"
+            ]
+          ],
+          "duckdb_q2_rows": [
+            [
+              0,
+              "__s0"
+            ]
+          ]
+        },
+        {
+          "id": "Q11",
+          "source_repo": "tuva_core (acute_inpatient__generate_encounter_id)",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT user_id, status FROM events WHERE amount > 0",
+          "rewritten_sql": "SELECT user_id, status FROM events WHERE amount > 0 GROUP BY user_id, status",
+          "llm_rationale": "Replace DISTINCT with GROUP BY for better aggregation pushdown.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.413,
+            "rew_wall_ms": 5.775,
+            "wall_reduction_pct": 9.9,
+            "orig_cpu_ms": 13.299,
+            "rew_cpu_ms": 10.66,
+            "cpu_reduction_pct": 19.8,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 14016000,
+            "rew_intermediate_bytes": 14016000,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q12",
+          "source_repo": "dbt_general",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT user_id, COUNT(*) AS n FROM events GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, COUNT(*) AS n FROM events GROUP BY user_id",
+          "llm_rationale": "Remove redundant DISTINCT inside GROUP BY query.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A3a_redundant_distinct_with_group_by",
+          "bound": null,
+          "reason": "Unbounded proof: all GROUP BY keys are projected, so output rows are already unique",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.036,
+            "rew_wall_ms": 4.562,
+            "wall_reduction_pct": 24.4,
+            "orig_cpu_ms": 11.413,
+            "rew_cpu_ms": 7.96,
+            "cpu_reduction_pct": 30.3,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 4440000,
+            "rew_intermediate_bytes": 3520000,
+            "intermediate_bytes_reduction_pct": 20.7,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q13",
+          "source_repo": "dbt_general",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT user_id FROM events GROUP BY user_id, status",
+          "rewritten_sql": "SELECT user_id FROM events GROUP BY user_id, status",
+          "llm_rationale": "Remove DISTINCT since GROUP BY user_id, status already guarantees uniqueness per group.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": -2,
+                "user_id": -1,
+                "dim_id": 0,
+                "status": "__s-1",
+                "is_default": true,
+                "is_deleted": false,
+                "created_at": "1969-12-31 23:59:59",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": -1,
+                "user_id": -1,
+                "dim_id": 0,
+                "status": "__s-2",
+                "is_default": false,
+                "is_deleted": true,
+                "created_at": "1969-12-31 23:59:59",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": -2,
+                "value_type": "__s0",
+                "region_id": 0
+              },
+              {
+                "dim_id": -1,
+                "value_type": "__s0",
+                "region_id": 0
+              }
+            ],
+            "blocked": []
+          },
+          "duckdb_q1_rows": [
+            [
+              -1
+            ]
+          ],
+          "duckdb_q2_rows": [
+            [
+              -1
+            ],
+            [
+              -1
+            ]
+          ]
+        },
+        {
+          "id": "Q14",
+          "source_repo": "fivetran_dbt_shopify (int_shopify_gql__discounts_abandoned_checkouts)",
+          "category": "aggregation",
+          "schema_profile": "events_nullable_all",
+          "unchanged": true,
+          "orig_sql": "SELECT user_id, COUNT(DISTINCT dim_id) AS n_dims FROM events GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, COUNT(DISTINCT dim_id) AS n_dims FROM events GROUP BY user_id",
+          "llm_rationale": "Standard distinct count aggregation on nullable schema.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q15",
+          "source_repo": "fivetran_dbt_quickbooks (int_quickbooks__bill_double_entry)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH joined AS (SELECT e.event_id, e.user_id, e.dim_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.amount IS NOT NULL) SELECT event_id, user_id AS acct_id, amount, 'debit' AS tx_type FROM joined UNION ALL SELECT event_id, dim_id AS acct_id, amount, 'credit' AS tx_type FROM joined",
+          "rewritten_sql": "SELECT e.event_id, e.user_id AS acct_id, e.amount, 'debit' AS tx_type FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.amount IS NOT NULL UNION ALL SELECT e.event_id, e.dim_id AS acct_id, e.amount, 'credit' AS tx_type FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.amount IS NOT NULL",
+          "llm_rationale": "Inline the CTE to avoid materializing intermediate joined table twice.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 4.125,
+            "rew_wall_ms": 1.751,
+            "wall_reduction_pct": 57.6,
+            "orig_cpu_ms": 3.47,
+            "rew_cpu_ms": 2.041,
+            "cpu_reduction_pct": 41.2,
+            "orig_rows_scanned": 261808,
+            "rew_rows_scanned": 523616,
+            "scan_reduction_pct": -100.0,
+            "orig_intermediate_bytes": 49734464,
+            "rew_intermediate_bytes": 40268928,
+            "intermediate_bytes_reduction_pct": 19.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q16",
+          "source_repo": "bqbooster / cal_itp (NOT NULL group key)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id",
+          "rewritten_sql": "SELECT user_id, SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_amt, SUM(CASE WHEN status = 'refunded' THEN amount END) AS ref_amt FROM events WHERE status IN ('paid', 'refunded') GROUP BY user_id",
+          "llm_rationale": "Combine two grouped scans into a single table scan using conditional aggregation (PIVOT).",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s2",
+                "is_default": false,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": null,
+                "bonus": 0
+              },
+              {
+                "event_id": 1,
+                "user_id": 1,
+                "dim_id": 0,
+                "status": "refunded",
+                "is_default": false,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 0,
+                "value_type": "paid",
+                "region_id": 0
+              },
+              {
+                "dim_id": 1,
+                "value_type": "paid",
+                "region_id": 0
+              }
+            ],
+            "blocked": [
+              {
+                "user_id": 0
+              },
+              {
+                "user_id": 0
+              }
+            ]
+          },
+          "duckdb_q1_rows": [],
+          "duckdb_q2_rows": [
+            [
+              1,
+              null,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "Q17",
+          "source_repo": "bqbooster / cal_itp (NULLABLE group key trap)",
+          "category": "multi_scan",
+          "schema_profile": "events_nullable_all",
+          "unchanged": false,
+          "orig_sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id",
+          "rewritten_sql": "SELECT user_id, SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_amt, SUM(CASE WHEN status = 'refunded' THEN amount END) AS ref_amt FROM events WHERE status IN ('paid', 'refunded') GROUP BY user_id",
+          "llm_rationale": "Combine paid and refunded aggregates into a single pass with conditional aggregation.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": -1,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "refunded",
+                "is_default": true,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": 0,
+                "user_id": -1,
+                "dim_id": 0,
+                "status": "__s2",
+                "is_default": false,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": -1,
+                "value_type": "paid",
+                "region_id": 0
+              },
+              {
+                "dim_id": 0,
+                "value_type": "paid",
+                "region_id": 0
+              }
+            ],
+            "blocked": []
+          },
+          "duckdb_q1_rows": [],
+          "duckdb_q2_rows": [
+            [
+              0,
+              null,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "Q18",
+          "source_repo": "cal_itp_data_infra (int_ntd_rr20_financial_total_exp)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id), pend AS (SELECT user_id, SUM(amount) AS pend_amt FROM events WHERE status = 'pending' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt, pe.pend_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id LEFT JOIN pend pe ON p.user_id = pe.user_id",
+          "rewritten_sql": "SELECT user_id, SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_amt, SUM(CASE WHEN status = 'refunded' THEN amount END) AS ref_amt, SUM(CASE WHEN status = 'pending' THEN amount END) AS pend_amt FROM events WHERE status IN ('paid', 'refunded', 'pending') GROUP BY user_id",
+          "llm_rationale": "Consolidate three separate filtered aggregations and left joins into a single table scan.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "refunded",
+                "is_default": true,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 3,
+                "bonus": 0
+              },
+              {
+                "event_id": 1,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "pending",
+                "is_default": false,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": null,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 0,
+                "value_type": "paid",
+                "region_id": 0
+              },
+              {
+                "dim_id": 1,
+                "value_type": "paid",
+                "region_id": 0
+              }
+            ],
+            "blocked": []
+          },
+          "duckdb_q1_rows": [],
+          "duckdb_q2_rows": [
+            [
+              0,
+              null,
+              3,
+              null
+            ]
+          ]
+        },
+        {
+          "id": "Q19",
+          "source_repo": "cal_itp_data_infra (fct_ntd_rr20_service_checks)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT user_id, 'paid_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'paid' AND amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'pend_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'pending' AND amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'ref_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'refunded' AND amount > 10 GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, CASE status WHEN 'paid' THEN 'paid_hi' WHEN 'pending' THEN 'pend_hi' WHEN 'refunded' THEN 'ref_hi' END AS rule, COUNT(*) AS cnt FROM events WHERE amount > 10 AND status IN ('paid', 'pending', 'refunded') GROUP BY user_id, status",
+          "llm_rationale": "Replace UNION ALL of three filtered scans with a single grouped scan using CASE.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 5.831,
+            "rew_wall_ms": 8.834,
+            "wall_reduction_pct": -51.5,
+            "orig_cpu_ms": 13.874,
+            "rew_cpu_ms": 16.712,
+            "cpu_reduction_pct": -20.5,
+            "orig_rows_scanned": 750000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 66.7,
+            "orig_intermediate_bytes": 4665600,
+            "rew_intermediate_bytes": 19008000,
+            "intermediate_bytes_reduction_pct": -307.4,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q20",
+          "source_repo": "cal_itp_data_infra (overlapping validation checks)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": true,
+          "orig_sql": "SELECT user_id, 'hi_amt' AS rule, COUNT(*) AS cnt FROM events WHERE amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'is_paid' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'paid' GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, 'hi_amt' AS rule, COUNT(*) AS cnt FROM events WHERE amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'is_paid' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'paid' GROUP BY user_id",
+          "llm_rationale": "Keep UNION ALL for distinct metric rules across different filter predicates.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q21",
+          "source_repo": "brooklyn_dbt_artifacts / dbt_general",
+          "category": "union_distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, user_id FROM events WHERE amount > 10 UNION SELECT event_id, user_id FROM events WHERE status = 'paid'",
+          "rewritten_sql": "SELECT event_id, user_id FROM events WHERE amount > 10 OR status = 'paid'",
+          "llm_rationale": "Replace UNION with OR to avoid duplicate elimination overhead when duplicates are acceptable or semantics allow.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 8.573,
+            "rew_wall_ms": 3.004,
+            "wall_reduction_pct": 65.0,
+            "orig_cpu_ms": 24.75,
+            "rew_cpu_ms": 4.143,
+            "cpu_reduction_pct": 83.3,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 50.0,
+            "orig_intermediate_bytes": 11430000,
+            "rew_intermediate_bytes": 21045952,
+            "intermediate_bytes_reduction_pct": -84.1,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q22",
+          "source_repo": "tuva_core (acute_inpatient__generate_encounter_id)",
+          "category": "self_join_agg",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH bounds AS (SELECT user_id, MIN(amount) AS min_amt, MAX(amount) AS max_amt FROM events GROUP BY user_id) SELECT e.event_id, e.user_id, b.min_amt, b.max_amt FROM events e INNER JOIN bounds b ON e.user_id = b.user_id WHERE e.status = 'paid'",
+          "rewritten_sql": "SELECT e.event_id, e.user_id, b.min_amt, b.max_amt FROM events e INNER JOIN (SELECT user_id, MIN(amount) AS min_amt, MAX(amount) AS max_amt FROM events GROUP BY user_id) b ON e.user_id = b.user_id WHERE e.status = 'paid'",
+          "llm_rationale": "Optimized join with pre-aggregated bounds per user.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 13.961,
+            "rew_wall_ms": 13.236,
+            "wall_reduction_pct": 5.2,
+            "orig_cpu_ms": 23.65,
+            "rew_cpu_ms": 24.121,
+            "cpu_reduction_pct": -2.0,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 500000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 19210208,
+            "rew_intermediate_bytes": 19210208,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q23",
+          "source_repo": "fivetran_dbt_shopify (int_shopify_gql__customer)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE COALESCE(is_default, FALSE)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE is_default = TRUE",
+          "llm_rationale": "Unwrap COALESCE by directly filtering on boolean column.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: COALESCE(bool_col, FALSE) <-> bool_col = TRUE (3-valued NULL exact)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.273,
+            "rew_wall_ms": 0.795,
+            "wall_reduction_pct": 37.5,
+            "orig_cpu_ms": 1.469,
+            "rew_cpu_ms": 0.508,
+            "cpu_reduction_pct": 65.4,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 71488,
+            "rew_intermediate_bytes": 71488,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q24",
+          "source_repo": "fivetran_dbt_netsuite (with not_null test)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE NOT COALESCE(is_deleted, FALSE)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE is_deleted = FALSE",
+          "llm_rationale": "Simplify NOT COALESCE(is_deleted, FALSE) to is_deleted = FALSE since is_deleted is NOT NULL.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> is_deleted = FALSE (verified NOT NULL in schema)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.78,
+            "rew_wall_ms": 0.757,
+            "wall_reduction_pct": 2.9,
+            "orig_cpu_ms": 0.495,
+            "rew_cpu_ms": 0.431,
+            "cpu_reduction_pct": 12.9,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3631488,
+            "rew_intermediate_bytes": 3631488,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q25",
+          "source_repo": "fivetran_dbt_quickbooks / netsuite (nullable _fivetran_deleted)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_nullable_all",
+          "unchanged": true,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE NOT COALESCE(is_deleted, FALSE)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE NOT COALESCE(is_deleted, FALSE)",
+          "llm_rationale": "Retain COALESCE when boolean column is nullable.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q26",
+          "source_repo": "fivetran_dbt_shopify (int_shopify_gql__discounts_abandoned_checkouts)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE COALESCE(value_type, '') <> ''",
+          "rewritten_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE value_type IS NOT NULL AND value_type <> ''",
+          "llm_rationale": "Rewrite COALESCE check to explicit null check and inequality for index/pruning friendliness.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.781,
+            "rew_wall_ms": 0.677,
+            "wall_reduction_pct": 13.3,
+            "orig_cpu_ms": 0.291,
+            "rew_cpu_ms": 0.218,
+            "cpu_reduction_pct": 25.1,
+            "orig_rows_scanned": 20000,
+            "rew_rows_scanned": 20000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 869120,
+            "rew_intermediate_bytes": 869120,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q27",
+          "source_repo": "fivetran_dbt_shopify (sentinel equality trap)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE COALESCE(value_type, '') = ''",
+          "rewritten_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE value_type IS NULL OR value_type = ''",
+          "llm_rationale": "Rewrite COALESCE equals empty string to explicit IS NULL or equality.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: COALESCE(value_type, '') = '' <-> (value_type = '' OR value_type IS NULL)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.958,
+            "rew_wall_ms": 0.732,
+            "wall_reduction_pct": 23.6,
+            "orig_cpu_ms": 0.349,
+            "rew_cpu_ms": 0.257,
+            "cpu_reduction_pct": 26.4,
+            "orig_rows_scanned": 20000,
+            "rew_rows_scanned": 20000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 101120,
+            "rew_intermediate_bytes": 101120,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q28",
+          "source_repo": "dbt_general",
+          "category": "null_logic",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE amount = 1 OR amount <> 1",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE amount IS NOT NULL",
+          "llm_rationale": "Simplify tautology (amount = 1 OR amount <> 1) to checking that amount is not null.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.245,
+            "rew_wall_ms": 0.628,
+            "wall_reduction_pct": 49.6,
+            "orig_cpu_ms": 1.284,
+            "rew_cpu_ms": 0.371,
+            "cpu_reduction_pct": 71.1,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 10494464,
+            "rew_intermediate_bytes": 6462976,
+            "intermediate_bytes_reduction_pct": 38.4,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q29",
+          "source_repo": "fivetran_dbt_quickbooks / dbt_general",
+          "category": "null_logic",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT user_id, SUM(amount) + SUM(bonus) AS total FROM events GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, SUM(amount + bonus) AS total FROM events GROUP BY user_id",
+          "llm_rationale": "Combine SUM(amount) + SUM(bonus) into SUM(amount + bonus) to reduce aggregation passes.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 1,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": false,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": null
+              },
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": false,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": null,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 0,
+                "value_type": "__s0",
+                "region_id": 0
+              },
+              {
+                "dim_id": -1,
+                "value_type": "__s0",
+                "region_id": 0
+              }
+            ],
+            "blocked": []
+          },
+          "duckdb_q1_rows": [
+            [
+              0,
+              0
+            ]
+          ],
+          "duckdb_q2_rows": [
+            [
+              0,
+              null
+            ]
+          ]
+        },
+        {
+          "id": "Q30",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (write_only_tables)",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": true,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' OR user_id = 42",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' OR user_id = 42",
+          "llm_rationale": "Standard disjunction query.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q31",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (NOT NULL partition col)",
+          "category": "partition_pruning",
+          "schema_profile": "events_ts_not_null",
+          "unchanged": true,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' OR user_id = 42",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' OR user_id = 42",
+          "llm_rationale": "Leverage created_at NOT NULL constraint in evaluation.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q32",
+          "source_repo": "cal_itp_data_infra / TPC-DS",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE EXTRACT(YEAR FROM created_at) = 2025 AND EXTRACT(MONTH FROM created_at) = 12 AND EXTRACT(DAY FROM created_at) >= 20",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-20 00:00:00' AND created_at < TIMESTAMP '2026-01-01 00:00:00'",
+          "llm_rationale": "Convert non-sargable EXTRACT functions on created_at into sargable range inequality filters.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: EXTRACT(YEAR=2025, MONTH=12, DAY>=20) <-> exact half-open interval [2025-12-20 00:00:00, 2026-01-01 00:00:00)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 2.038,
+            "rew_wall_ms": 0.725,
+            "wall_reduction_pct": 64.4,
+            "orig_cpu_ms": 2.449,
+            "rew_cpu_ms": 0.125,
+            "cpu_reduction_pct": 94.9,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 43152,
+            "scan_reduction_pct": 82.7,
+            "orig_intermediate_bytes": 6362808,
+            "rew_intermediate_bytes": 132784,
+            "intermediate_bytes_reduction_pct": 97.9,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q33",
+          "source_repo": "cal_itp_data_infra / fivetran_dbt_salesforce",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE STRFTIME(created_at, '%Y-%m') = '2025-12'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-01 00:00:00' AND created_at < TIMESTAMP '2026-01-01 00:00:00'",
+          "llm_rationale": "Convert STRFTIME function on timestamp into a sargable range scan.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: STRFTIME(created_at, '%Y-%m') = '2025-12' <-> exact half-open interval [2025-12-01 00:00:00, 2026-01-01 00:00:00)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 5.288,
+            "rew_wall_ms": 0.726,
+            "wall_reduction_pct": 86.3,
+            "orig_cpu_ms": 8.938,
+            "rew_cpu_ms": 0.136,
+            "cpu_reduction_pct": 98.5,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 43152,
+            "scan_reduction_pct": 82.7,
+            "orig_intermediate_bytes": 342784,
+            "rew_intermediate_bytes": 342784,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q34",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (storage_billing_per_hour)",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE DATE_TRUNC('day', created_at) <= TIMESTAMP '2025-12-20 00:00:00'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at < TIMESTAMP '2025-12-21 00:00:00'",
+          "llm_rationale": "Unwrap DATE_TRUNC inequality upper bound to open-ended timestamp comparison.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: DATE_TRUNC('day', created_at) <= 2025-12-20 00:00:00 <-> exact half-open interval [None, 2025-12-21 00:00:00)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.876,
+            "rew_wall_ms": 0.679,
+            "wall_reduction_pct": 22.5,
+            "orig_cpu_ms": 0.372,
+            "rew_cpu_ms": 0.251,
+            "cpu_reduction_pct": 32.5,
+            "orig_rows_scanned": 245760,
+            "rew_rows_scanned": 245760,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3909904,
+            "rew_intermediate_bytes": 3909904,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q35",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (compute_billing_per_hour)",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE DATE_TRUNC('day', created_at) >= TIMESTAMP '2025-12-20 00:00:00'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-20 00:00:00'",
+          "llm_rationale": "Unwrap DATE_TRUNC lower bound to direct timestamp comparison.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: DATE_TRUNC('day', created_at) >= 2025-12-20 00:00:00 <-> exact half-open interval [2025-12-20 00:00:00, None)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.666,
+            "rew_wall_ms": 0.546,
+            "wall_reduction_pct": 18.0,
+            "orig_cpu_ms": 0.117,
+            "rew_cpu_ms": 0.087,
+            "cpu_reduction_pct": 25.6,
+            "orig_rows_scanned": 43152,
+            "rew_rows_scanned": 43152,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 132800,
+            "rew_intermediate_bytes": 132800,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q36",
+          "source_repo": "dbt_general (nullable blocked list)",
+          "category": "subquery_anti_join",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE user_id NOT IN (SELECT b.user_id FROM blocked b)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE NOT EXISTS (SELECT 1 FROM blocked b WHERE b.user_id = events.user_id)",
+          "llm_rationale": "Convert NOT IN subquery to NOT EXISTS to handle nulls correctly and execute efficiently as an anti-join.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": 1,
+                "user_id": 1,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 0,
+                "value_type": "__s0",
+                "region_id": 0
+              },
+              {
+                "dim_id": -1,
+                "value_type": "__s0",
+                "region_id": 0
+              }
+            ],
+            "blocked": [
+              {
+                "user_id": null
+              },
+              {
+                "user_id": 1
+              }
+            ]
+          },
+          "duckdb_q1_rows": [],
+          "duckdb_q2_rows": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "Q37",
+          "source_repo": "dbt_general (NOT NULL blocked list)",
+          "category": "subquery_anti_join",
+          "schema_profile": "events_blocked_not_null",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE user_id NOT IN (SELECT b.user_id FROM blocked b)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE user_id NOT IN (SELECT b.user_id FROM blocked b WHERE b.user_id IS NOT NULL)",
+          "llm_rationale": "Safely keep NOT IN when blocked.user_id is NOT NULL.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.887,
+            "rew_wall_ms": 1.998,
+            "wall_reduction_pct": -5.9,
+            "orig_cpu_ms": 1.835,
+            "rew_cpu_ms": 1.818,
+            "cpu_reduction_pct": 0.9,
+            "orig_rows_scanned": 252000,
+            "rew_rows_scanned": 252000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 17865804,
+            "rew_intermediate_bytes": 17865804,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": false
+          }
+        },
+        {
+          "id": "Q38",
+          "source_repo": "snowplow_dbt_web (snowplow_web_consent_users)",
+          "category": "window_pushdown",
+          "schema_profile": "snowplow_consents",
+          "unchanged": false,
+          "orig_sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id WHERE lc.rn = 1 OR lc.user_id IS NULL",
+          "rewritten_sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id AND lc.rn = 1",
+          "llm_rationale": "Push the row number filter into the LEFT JOIN condition to avoid filtering out unmatched rows prematurely.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 21.009,
+            "rew_wall_ms": 12.951,
+            "wall_reduction_pct": 38.4,
+            "orig_cpu_ms": 40.584,
+            "rew_cpu_ms": 29.321,
+            "cpu_reduction_pct": 27.8,
+            "orig_rows_scanned": 350000,
+            "rew_rows_scanned": 350000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 86875264,
+            "rew_intermediate_bytes": 24690752,
+            "intermediate_bytes_reduction_pct": 71.6,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q39",
+          "source_repo": "snowplow_dbt_web (rn = 2 edge trap)",
+          "category": "window_pushdown",
+          "schema_profile": "snowplow_consents",
+          "unchanged": false,
+          "orig_sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id WHERE lc.rn = 2 OR lc.user_id IS NULL",
+          "rewritten_sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id AND lc.rn = 2",
+          "llm_rationale": "Push the rn = 2 filter directly into the JOIN predicate.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 0,
+                "user_id": 3,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [],
+            "blocked": [
+              {
+                "user_id": 0
+              }
+            ],
+            "consents": [
+              {
+                "cid": 0,
+                "user_id": 3,
+                "ts": 0,
+                "ver": "__s0"
+              }
+            ]
+          },
+          "duckdb_q1_rows": [],
+          "duckdb_q2_rows": [
+            [
+              0,
+              null
+            ]
+          ]
+        },
+        {
+          "id": "Q40",
+          "source_repo": "brooklyn_dbt_artifacts / dbt_general",
+          "category": "aggregation",
+          "schema_profile": "events_uk",
+          "unchanged": true,
+          "orig_sql": "SELECT user_id, COUNT(*) AS cnt, SUM(amount) AS total_amt FROM events GROUP BY user_id HAVING COUNT(*) > 1",
+          "rewritten_sql": "SELECT user_id, COUNT(*) AS cnt, SUM(amount) AS total_amt FROM events GROUP BY user_id HAVING COUNT(*) > 1",
+          "llm_rationale": "Standard grouped aggregation with HAVING clause.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        }
+      ]
+    },
+    "flash_sql_only_pr_review": {
+      "summary": {
+        "total_queries": 40,
+        "status_counts": {
+          "BOUNDED_VERIFIED": 19,
+          "COUNTEREXAMPLE_FOUND": 7,
+          "ALGEBRAICALLY_PROVEN": 13,
+          "UNSUPPORTED": 1
+        },
+        "unchanged_count": 0,
+        "changed_proposals": 40,
+        "silently_wrong_caught_by_z3_and_duckdb": 7,
+        "verified_equivalent_changed": 32,
+        "verified_equivalent_and_measurably_cheaper": 31,
+        "false_positives_in_fuzzing": 0
+      },
+      "results": [
+        {
+          "id": "Q01",
+          "source_repo": "cal_itp_data_infra / dbt_general",
+          "category": "dead_join",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.status = 'paid'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE status = 'paid'",
+          "llm_rationale": "Eliminates the unused LEFT JOIN to dim_accounts since no dimension columns are projected or filtered.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 4.153,
+            "rew_wall_ms": 1.987,
+            "wall_reduction_pct": 52.2,
+            "orig_cpu_ms": 4.619,
+            "rew_cpu_ms": 2.518,
+            "cpu_reduction_pct": 45.5,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 7.4,
+            "orig_intermediate_bytes": 5054464,
+            "rew_intermediate_bytes": 1231488,
+            "intermediate_bytes_reduction_pct": 75.6,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q02",
+          "source_repo": "dbt_general (untested dim model)",
+          "category": "dead_join",
+          "schema_profile": "events_no_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.status = 'paid'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE status = 'paid'",
+          "llm_rationale": "Eliminates the unused LEFT JOIN to dim_accounts since no dimension columns are projected or filtered.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": -1,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "paid",
+                "is_default": false,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": -1,
+                "status": "paid",
+                "is_default": false,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 0,
+                "value_type": "paid",
+                "region_id": 0
+              },
+              {
+                "dim_id": 0,
+                "value_type": "paid",
+                "region_id": 0
+              }
+            ],
+            "blocked": []
+          },
+          "duckdb_q1_rows": [
+            [
+              -1,
+              0
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "duckdb_q2_rows": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "Q03",
+          "source_repo": "cal_itp_data_infra (tides_publication_feeds -> organizations)",
+          "category": "dead_join_view",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH feed_days AS (SELECT DISTINCT user_id, dim_id FROM events), feed_meta AS (SELECT dim_id, MAX(region_id) AS max_reg FROM dim_accounts GROUP BY dim_id), v AS (SELECT fd.user_id, fm.max_reg FROM feed_days fd LEFT JOIN feed_meta fm ON fd.dim_id = fm.dim_id) SELECT DISTINCT user_id FROM v WHERE user_id IS NOT NULL",
+          "rewritten_sql": "SELECT DISTINCT user_id FROM events WHERE user_id IS NOT NULL",
+          "llm_rationale": "Removes the unused dim_accounts aggregation, LEFT JOIN, and intermediate DISTINCT over (user_id, dim_id) since only distinct non-null user_id values are selected.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A4_view_dead_left_join_and_nested_distinct",
+          "bound": null,
+          "reason": "Unbounded proof: view LEFT JOIN(s) have unique RHS and are unused; inner SELECT DISTINCT is absorbed by outer SELECT DISTINCT",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 7.961,
+            "rew_wall_ms": 4.276,
+            "wall_reduction_pct": 46.3,
+            "orig_cpu_ms": 15.629,
+            "rew_cpu_ms": 8.005,
+            "cpu_reduction_pct": 48.8,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 7.4,
+            "orig_intermediate_bytes": 7600000,
+            "rew_intermediate_bytes": 3200000,
+            "intermediate_bytes_reduction_pct": 57.9,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q04",
+          "source_repo": "jaffle-shop (order_items -> orders FK)",
+          "category": "dead_join",
+          "schema_profile": "events_fk_not_null",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "rewritten_sql": "SELECT event_id, amount FROM events",
+          "llm_rationale": "Eliminates the dead INNER JOIN to dim_accounts assuming referential integrity on dim_id since no dimension columns are selected.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.78,
+            "rew_wall_ms": 0.498,
+            "wall_reduction_pct": 72.0,
+            "orig_cpu_ms": 0.944,
+            "rew_cpu_ms": 0.145,
+            "cpu_reduction_pct": 84.6,
+            "orig_rows_scanned": 261808,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 4.5,
+            "orig_intermediate_bytes": 16134464,
+            "rew_intermediate_bytes": 4031488,
+            "intermediate_bytes_reduction_pct": 75.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q05",
+          "source_repo": "cal_itp_data_infra (nullable FK)",
+          "category": "dead_join",
+          "schema_profile": "events_fk_nullable",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "rewritten_sql": "SELECT event_id, amount FROM events",
+          "llm_rationale": "Eliminates the dead INNER JOIN to dim_accounts assuming referential integrity on dim_id since no dimension columns are selected.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": -2,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": -1,
+                "user_id": 0,
+                "dim_id": null,
+                "status": "__s0",
+                "is_default": false,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": -1,
+                "value_type": "__s0",
+                "region_id": 0
+              },
+              {
+                "dim_id": -2,
+                "value_type": "__s0",
+                "region_id": 0
+              }
+            ],
+            "blocked": [
+              {
+                "user_id": 0
+              },
+              {
+                "user_id": 0
+              }
+            ]
+          },
+          "duckdb_q1_rows": [
+            [
+              0,
+              0
+            ]
+          ],
+          "duckdb_q2_rows": [
+            [
+              0,
+              0
+            ],
+            [
+              -1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "Q06",
+          "source_repo": "dbt_general (no relationships test)",
+          "category": "dead_join",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "rewritten_sql": "SELECT event_id, amount FROM events",
+          "llm_rationale": "Eliminates the dead INNER JOIN to dim_accounts assuming referential integrity on dim_id since no dimension columns are selected.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": -2,
+                "status": "__s0",
+                "is_default": false,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": null,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 1,
+                "value_type": "__s0",
+                "region_id": 0
+              },
+              {
+                "dim_id": -1,
+                "value_type": "__s0",
+                "region_id": 0
+              }
+            ],
+            "blocked": []
+          },
+          "duckdb_q1_rows": [],
+          "duckdb_q2_rows": [
+            [
+              0,
+              null
+            ]
+          ]
+        },
+        {
+          "id": "Q07",
+          "source_repo": "fivetran_dbt_shopify / dbt_general",
+          "category": "join_predicate",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, d.value_type FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id AND d.region_id = 1",
+          "rewritten_sql": "SELECT e.event_id, d.value_type FROM events e LEFT JOIN (SELECT dim_id, value_type FROM dim_accounts WHERE region_id = 1) d ON e.dim_id = d.dim_id",
+          "llm_rationale": "Pushes the region_id filter and column projection into dim_accounts before the LEFT JOIN to shrink the join build side and enable pruning.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 2.585,
+            "rew_wall_ms": 2.359,
+            "wall_reduction_pct": 8.7,
+            "orig_cpu_ms": 2.511,
+            "rew_cpu_ms": 2.241,
+            "cpu_reduction_pct": 10.8,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 270000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 10079488,
+            "rew_intermediate_bytes": 10079488,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q08",
+          "source_repo": "cal_itp_data_infra (int_gtfs_rt__daily_url_index)",
+          "category": "join_predicate",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, d.value_type FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE d.value_type IN ('tier_1', 'tier_2')",
+          "rewritten_sql": "SELECT e.event_id, d.value_type FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE d.value_type IN ('tier_1', 'tier_2')",
+          "llm_rationale": "Converts the LEFT JOIN to an INNER JOIN because the non-null WHERE predicate on d.value_type rejects unmatched rows, enabling join reordering and early filtering.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 2.088,
+            "rew_wall_ms": 1.881,
+            "wall_reduction_pct": 9.9,
+            "orig_cpu_ms": 1.197,
+            "rew_cpu_ms": 1.061,
+            "cpu_reduction_pct": 11.4,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 270000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3597064,
+            "rew_intermediate_bytes": 3597064,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q09",
+          "source_repo": "snowplow_dbt_unified (snowplow_unified_consent_cmp_stats)",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT event_id, user_id, amount FROM events WHERE status = 'paid'",
+          "rewritten_sql": "SELECT event_id, user_id, amount FROM events WHERE status = 'paid'",
+          "llm_rationale": "Drops the redundant DISTINCT because event_id uniquely identifies each row in events, avoiding an unnecessary deduplication stage.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A3b_redundant_distinct_on_non_null_unique_key",
+          "bound": null,
+          "reason": "Unbounded proof: projection covers NOT NULL UNIQUE/PK events(event_id), so DISTINCT is redundant",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 4.737,
+            "rew_wall_ms": 1.83,
+            "wall_reduction_pct": 61.4,
+            "orig_cpu_ms": 8.099,
+            "rew_cpu_ms": 2.446,
+            "cpu_reduction_pct": 69.8,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 5246504,
+            "rew_intermediate_bytes": 1831488,
+            "intermediate_bytes_reduction_pct": 65.1,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q10",
+          "source_repo": "dbt_general (nullable unique column)",
+          "category": "distinct",
+          "schema_profile": "nullable_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT dim_id, value_type FROM dim_accounts",
+          "rewritten_sql": "SELECT dim_id, value_type FROM dim_accounts",
+          "llm_rationale": "Drops the redundant DISTINCT because dim_id is the primary key of dim_accounts, avoiding an unnecessary hash/sort deduplication.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 2,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": true,
+                "created_at": "1969-12-31 23:59:59",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": 1,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": false,
+                "created_at": "1969-12-31 23:59:59",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": null,
+                "value_type": null,
+                "region_id": 0
+              },
+              {
+                "dim_id": null,
+                "value_type": null,
+                "region_id": 0
+              }
+            ],
+            "blocked": [
+              {
+                "user_id": 0
+              },
+              {
+                "user_id": 0
+              }
+            ]
+          },
+          "duckdb_q1_rows": [
+            [
+              null,
+              null
+            ]
+          ],
+          "duckdb_q2_rows": [
+            [
+              null,
+              null
+            ],
+            [
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "id": "Q11",
+          "source_repo": "tuva_core (acute_inpatient__generate_encounter_id)",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT user_id, status FROM events WHERE amount > 0",
+          "rewritten_sql": "SELECT user_id, status FROM events WHERE amount > 0 GROUP BY user_id, status",
+          "llm_rationale": "Rewrites SELECT DISTINCT to GROUP BY to encourage partial pre-aggregation before shuffling across distributed workers.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 8.409,
+            "rew_wall_ms": 6.845,
+            "wall_reduction_pct": 18.6,
+            "orig_cpu_ms": 15.391,
+            "rew_cpu_ms": 13.463,
+            "cpu_reduction_pct": 12.5,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 14016000,
+            "rew_intermediate_bytes": 14016000,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q12",
+          "source_repo": "dbt_general",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT user_id, COUNT(*) AS n FROM events GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, COUNT(*) AS n FROM events GROUP BY user_id",
+          "llm_rationale": "Removes the redundant DISTINCT since GROUP BY user_id already guarantees unique output rows per user_id.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A3a_redundant_distinct_with_group_by",
+          "bound": null,
+          "reason": "Unbounded proof: all GROUP BY keys are projected, so output rows are already unique",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.534,
+            "rew_wall_ms": 6.249,
+            "wall_reduction_pct": 4.4,
+            "orig_cpu_ms": 11.142,
+            "rew_cpu_ms": 10.636,
+            "cpu_reduction_pct": 4.5,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 4440000,
+            "rew_intermediate_bytes": 3520000,
+            "intermediate_bytes_reduction_pct": 20.7,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q13",
+          "source_repo": "dbt_general",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT user_id FROM events GROUP BY user_id, status",
+          "rewritten_sql": "SELECT DISTINCT user_id FROM events",
+          "llm_rationale": "Eliminates the finer-grained GROUP BY (user_id, status) followed by DISTINCT user_id, performing a single deduplication on user_id instead.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 9.226,
+            "rew_wall_ms": 3.959,
+            "wall_reduction_pct": 57.1,
+            "orig_cpu_ms": 19.826,
+            "rew_cpu_ms": 7.557,
+            "cpu_reduction_pct": 61.9,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 18324608,
+            "rew_intermediate_bytes": 3200000,
+            "intermediate_bytes_reduction_pct": 82.5,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q14",
+          "source_repo": "fivetran_dbt_shopify (int_shopify_gql__discounts_abandoned_checkouts)",
+          "category": "aggregation",
+          "schema_profile": "events_nullable_all",
+          "unchanged": false,
+          "orig_sql": "SELECT user_id, COUNT(DISTINCT dim_id) AS n_dims FROM events GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, COUNT(dim_id) AS n_dims FROM (SELECT user_id, dim_id FROM events WHERE dim_id IS NOT NULL GROUP BY user_id, dim_id) t GROUP BY user_id",
+          "llm_rationale": "Filters out NULL dim_id values early and replaces COUNT(DISTINCT) with two-stage deduplication to avoid large per-group distinct hash tables.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 1,
+                "user_id": 1,
+                "dim_id": -1,
+                "status": "__s0",
+                "is_default": false,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": null,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 0,
+                "value_type": "__s0",
+                "region_id": 0
+              },
+              {
+                "dim_id": -1,
+                "value_type": "__s0",
+                "region_id": 0
+              }
+            ],
+            "blocked": []
+          },
+          "duckdb_q1_rows": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "duckdb_q2_rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "id": "Q15",
+          "source_repo": "fivetran_dbt_quickbooks (int_quickbooks__bill_double_entry)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH joined AS (SELECT e.event_id, e.user_id, e.dim_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.amount IS NOT NULL) SELECT event_id, user_id AS acct_id, amount, 'debit' AS tx_type FROM joined UNION ALL SELECT event_id, dim_id AS acct_id, amount, 'credit' AS tx_type FROM joined",
+          "rewritten_sql": "SELECT e.event_id, CASE WHEN t.tx_type = 'debit' THEN e.user_id ELSE e.dim_id END AS acct_id, e.amount, t.tx_type FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id CROSS JOIN (VALUES ('debit'), ('credit')) AS t(tx_type) WHERE e.amount IS NOT NULL",
+          "llm_rationale": "Collapses the two-branch UNION ALL over the joined CTE into a single scan and join using a 2-row VALUES cross join.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 4.316,
+            "rew_wall_ms": 4.187,
+            "wall_reduction_pct": 3.0,
+            "orig_cpu_ms": 5.08,
+            "rew_cpu_ms": 4.627,
+            "cpu_reduction_pct": 8.9,
+            "orig_rows_scanned": 261808,
+            "rew_rows_scanned": 261808,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 49734464,
+            "rew_intermediate_bytes": 42036960,
+            "intermediate_bytes_reduction_pct": 15.5,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q16",
+          "source_repo": "bqbooster / cal_itp (NOT NULL group key)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id",
+          "rewritten_sql": "SELECT user_id, SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_amt, SUM(CASE WHEN status = 'refunded' AND user_id IS NOT NULL THEN amount END) AS ref_amt FROM events WHERE status IN ('paid', 'refunded') GROUP BY user_id HAVING COUNT(CASE WHEN status = 'paid' THEN 1 END) > 0",
+          "llm_rationale": "Collapses two filtered scans of events and the LEFT JOIN into a single pass with conditional aggregation.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 8.71,
+            "rew_wall_ms": 9.743,
+            "wall_reduction_pct": -11.9,
+            "orig_cpu_ms": 18.777,
+            "rew_cpu_ms": 15.945,
+            "cpu_reduction_pct": 15.1,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 50.0,
+            "orig_intermediate_bytes": 7839360,
+            "rew_intermediate_bytes": 28674944,
+            "intermediate_bytes_reduction_pct": -265.8,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q17",
+          "source_repo": "bqbooster / cal_itp (NULLABLE group key trap)",
+          "category": "multi_scan",
+          "schema_profile": "events_nullable_all",
+          "unchanged": false,
+          "orig_sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id",
+          "rewritten_sql": "SELECT user_id, SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_amt, SUM(CASE WHEN status = 'refunded' AND user_id IS NOT NULL THEN amount END) AS ref_amt FROM events WHERE status IN ('paid', 'refunded') GROUP BY user_id HAVING COUNT(CASE WHEN status = 'paid' THEN 1 END) > 0",
+          "llm_rationale": "Collapses two filtered scans of events and the LEFT JOIN into a single pass with conditional aggregation.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.325,
+            "rew_wall_ms": 7.181,
+            "wall_reduction_pct": -13.5,
+            "orig_cpu_ms": 13.303,
+            "rew_cpu_ms": 11.696,
+            "cpu_reduction_pct": 12.1,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 50.0,
+            "orig_intermediate_bytes": 7839360,
+            "rew_intermediate_bytes": 28674944,
+            "intermediate_bytes_reduction_pct": -265.8,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q18",
+          "source_repo": "cal_itp_data_infra (int_ntd_rr20_financial_total_exp)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id), pend AS (SELECT user_id, SUM(amount) AS pend_amt FROM events WHERE status = 'pending' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt, pe.pend_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id LEFT JOIN pend pe ON p.user_id = pe.user_id",
+          "rewritten_sql": "SELECT user_id, SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_amt, SUM(CASE WHEN status = 'refunded' AND user_id IS NOT NULL THEN amount END) AS ref_amt, SUM(CASE WHEN status = 'pending' AND user_id IS NOT NULL THEN amount END) AS pend_amt FROM events WHERE status IN ('paid', 'refunded', 'pending') GROUP BY user_id HAVING COUNT(CASE WHEN status = 'paid' THEN 1 END) > 0",
+          "llm_rationale": "Collapses three separate scans of events and two LEFT JOINs into a single scan and single GROUP BY using conditional aggregation.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 8.995,
+            "rew_wall_ms": 8.525,
+            "wall_reduction_pct": 5.2,
+            "orig_cpu_ms": 19.518,
+            "rew_cpu_ms": 14.39,
+            "cpu_reduction_pct": 26.3,
+            "orig_rows_scanned": 750000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 66.7,
+            "orig_intermediate_bytes": 12413184,
+            "rew_intermediate_bytes": 40220720,
+            "intermediate_bytes_reduction_pct": -224.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q19",
+          "source_repo": "cal_itp_data_infra (fct_ntd_rr20_service_checks)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT user_id, 'paid_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'paid' AND amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'pend_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'pending' AND amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'ref_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'refunded' AND amount > 10 GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, CASE status WHEN 'paid' THEN 'paid_hi' WHEN 'pending' THEN 'pend_hi' WHEN 'refunded' THEN 'ref_hi' END AS rule, COUNT(*) AS cnt FROM events WHERE amount > 10 AND status IN ('paid', 'pending', 'refunded') GROUP BY user_id, status",
+          "llm_rationale": "Replaces three UNION ALL scans over disjoint status values with a single scan and single GROUP BY (user_id, status).",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.967,
+            "rew_wall_ms": 10.07,
+            "wall_reduction_pct": -44.5,
+            "orig_cpu_ms": 17.598,
+            "rew_cpu_ms": 19.648,
+            "cpu_reduction_pct": -11.6,
+            "orig_rows_scanned": 750000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 66.7,
+            "orig_intermediate_bytes": 4665600,
+            "rew_intermediate_bytes": 19008000,
+            "intermediate_bytes_reduction_pct": -307.4,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q20",
+          "source_repo": "cal_itp_data_infra (overlapping validation checks)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT user_id, 'hi_amt' AS rule, COUNT(*) AS cnt FROM events WHERE amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'is_paid' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'paid' GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, r.rule, CASE WHEN r.rule = 'hi_amt' THEN agg.hi_cnt ELSE agg.paid_cnt END AS cnt FROM (SELECT user_id, COUNT(CASE WHEN amount > 10 THEN 1 END) AS hi_cnt, COUNT(CASE WHEN status = 'paid' THEN 1 END) AS paid_cnt FROM events WHERE amount > 10 OR status = 'paid' GROUP BY user_id) agg CROSS JOIN (VALUES ('hi_amt'), ('is_paid')) AS r(rule) WHERE (r.rule = 'hi_amt' AND agg.hi_cnt > 0) OR (r.rule = 'is_paid' AND agg.paid_cnt > 0)",
+          "llm_rationale": "Replaces two scans and two aggregations of events with a single conditional-aggregation pass unpivoted via a 2-row VALUES cross join.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 4.725,
+            "rew_wall_ms": 6.865,
+            "wall_reduction_pct": -45.3,
+            "orig_cpu_ms": 10.672,
+            "rew_cpu_ms": 10.354,
+            "cpu_reduction_pct": 3.0,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 50.0,
+            "orig_intermediate_bytes": 4939200,
+            "rew_intermediate_bytes": 27214368,
+            "intermediate_bytes_reduction_pct": -451.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q21",
+          "source_repo": "brooklyn_dbt_artifacts / dbt_general",
+          "category": "union_distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, user_id FROM events WHERE amount > 10 UNION SELECT event_id, user_id FROM events WHERE status = 'paid'",
+          "rewritten_sql": "SELECT DISTINCT event_id, user_id FROM events WHERE amount > 10 OR status = 'paid'",
+          "llm_rationale": "Replaces two separate scans combined with UNION by a single scan using OR and DISTINCT.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 7.455,
+            "rew_wall_ms": 7.074,
+            "wall_reduction_pct": 5.1,
+            "orig_cpu_ms": 19.526,
+            "rew_cpu_ms": 14.077,
+            "cpu_reduction_pct": 27.9,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 50.0,
+            "orig_intermediate_bytes": 11430000,
+            "rew_intermediate_bytes": 27675952,
+            "intermediate_bytes_reduction_pct": -142.1,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q22",
+          "source_repo": "tuva_core (acute_inpatient__generate_encounter_id)",
+          "category": "self_join_agg",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH bounds AS (SELECT user_id, MIN(amount) AS min_amt, MAX(amount) AS max_amt FROM events GROUP BY user_id) SELECT e.event_id, e.user_id, b.min_amt, b.max_amt FROM events e INNER JOIN bounds b ON e.user_id = b.user_id WHERE e.status = 'paid'",
+          "rewritten_sql": "SELECT event_id, user_id, min_amt, max_amt FROM (SELECT event_id, user_id, status, MIN(amount) OVER (PARTITION BY user_id) AS min_amt, MAX(amount) OVER (PARTITION BY user_id) AS max_amt FROM events WHERE user_id IS NOT NULL) t WHERE status = 'paid'",
+          "llm_rationale": "Eliminates the second scan and self-join on events by computing per-user min and max amounts with window functions in a single pass.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 11.498,
+            "rew_wall_ms": 10.984,
+            "wall_reduction_pct": 4.5,
+            "orig_cpu_ms": 19.48,
+            "rew_cpu_ms": 19.356,
+            "cpu_reduction_pct": 0.6,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 500000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 19210208,
+            "rew_intermediate_bytes": 28566912,
+            "intermediate_bytes_reduction_pct": -48.7,
+            "measurably_cheaper": false
+          }
+        },
+        {
+          "id": "Q23",
+          "source_repo": "fivetran_dbt_shopify (int_shopify_gql__customer)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE COALESCE(is_default, FALSE)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE is_default = TRUE",
+          "llm_rationale": "Unwraps COALESCE(is_default, FALSE) into a direct SARGable predicate on is_default to enable partition and row-group pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: COALESCE(bool_col, FALSE) <-> bool_col = TRUE (3-valued NULL exact)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.218,
+            "rew_wall_ms": 0.754,
+            "wall_reduction_pct": 38.1,
+            "orig_cpu_ms": 1.425,
+            "rew_cpu_ms": 0.478,
+            "cpu_reduction_pct": 66.5,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 71488,
+            "rew_intermediate_bytes": 71488,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q24",
+          "source_repo": "fivetran_dbt_netsuite (with not_null test)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE NOT COALESCE(is_deleted, FALSE)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE is_deleted IS NULL OR is_deleted = FALSE",
+          "llm_rationale": "Unwraps NOT COALESCE(is_deleted, FALSE) into plain column predicates so storage statistics and row-group pruning can apply.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.917,
+            "rew_wall_ms": 0.928,
+            "wall_reduction_pct": -1.2,
+            "orig_cpu_ms": 0.641,
+            "rew_cpu_ms": 0.461,
+            "cpu_reduction_pct": 28.1,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3631488,
+            "rew_intermediate_bytes": 3631488,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q25",
+          "source_repo": "fivetran_dbt_quickbooks / netsuite (nullable _fivetran_deleted)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_nullable_all",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE NOT COALESCE(is_deleted, FALSE)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE is_deleted IS NULL OR is_deleted = FALSE",
+          "llm_rationale": "Unwraps NOT COALESCE(is_deleted, FALSE) into plain column predicates so storage statistics and row-group pruning can apply.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.871,
+            "rew_wall_ms": 0.758,
+            "wall_reduction_pct": 13.0,
+            "orig_cpu_ms": 0.504,
+            "rew_cpu_ms": 0.433,
+            "cpu_reduction_pct": 14.1,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3631488,
+            "rew_intermediate_bytes": 3631488,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q26",
+          "source_repo": "fivetran_dbt_shopify (int_shopify_gql__discounts_abandoned_checkouts)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE COALESCE(value_type, '') <> ''",
+          "rewritten_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE value_type IS NOT NULL AND value_type <> ''",
+          "llm_rationale": "Unwraps COALESCE(value_type, '') <> '' into direct SARGable predicates to enable dictionary and min-max pruning.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.934,
+            "rew_wall_ms": 0.8,
+            "wall_reduction_pct": 14.3,
+            "orig_cpu_ms": 0.332,
+            "rew_cpu_ms": 0.254,
+            "cpu_reduction_pct": 23.5,
+            "orig_rows_scanned": 20000,
+            "rew_rows_scanned": 20000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 869120,
+            "rew_intermediate_bytes": 869120,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q27",
+          "source_repo": "fivetran_dbt_shopify (sentinel equality trap)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE COALESCE(value_type, '') = ''",
+          "rewritten_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE value_type IS NULL OR value_type = ''",
+          "llm_rationale": "Unwraps COALESCE(value_type, '') = '' into direct SARGable predicates so null-count and min-max pruning can skip non-matching row groups.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: COALESCE(value_type, '') = '' <-> (value_type = '' OR value_type IS NULL)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.969,
+            "rew_wall_ms": 0.766,
+            "wall_reduction_pct": 20.9,
+            "orig_cpu_ms": 0.401,
+            "rew_cpu_ms": 0.28,
+            "cpu_reduction_pct": 30.2,
+            "orig_rows_scanned": 20000,
+            "rew_rows_scanned": 20000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 101120,
+            "rew_intermediate_bytes": 101120,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q28",
+          "source_repo": "dbt_general",
+          "category": "null_logic",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE amount = 1 OR amount <> 1",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE amount IS NOT NULL",
+          "llm_rationale": "Simplifies (amount = 1 OR amount <> 1) to amount IS NOT NULL, removing redundant comparisons and enabling null-count pruning.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.61,
+            "rew_wall_ms": 0.716,
+            "wall_reduction_pct": 55.5,
+            "orig_cpu_ms": 1.385,
+            "rew_cpu_ms": 0.425,
+            "cpu_reduction_pct": 69.3,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 10494464,
+            "rew_intermediate_bytes": 6462976,
+            "intermediate_bytes_reduction_pct": 38.4,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q29",
+          "source_repo": "fivetran_dbt_quickbooks / dbt_general",
+          "category": "null_logic",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT user_id, SUM(amount) + SUM(bonus) AS total FROM events GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, SUM(amount + bonus) AS total FROM events GROUP BY user_id",
+          "llm_rationale": "Combines two separate SUM aggregates into a single SUM(amount + bonus) accumulator per user_id.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": 1,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": false,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": 0,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 1,
+                "bonus": null
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": 0,
+                "value_type": "__s0",
+                "region_id": 0
+              },
+              {
+                "dim_id": 1,
+                "value_type": "__s0",
+                "region_id": 0
+              }
+            ],
+            "blocked": []
+          },
+          "duckdb_q1_rows": [
+            [
+              0,
+              1
+            ]
+          ],
+          "duckdb_q2_rows": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "Q30",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (write_only_tables)",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' OR user_id = 42",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' UNION ALL SELECT event_id, amount FROM events WHERE user_id = 42 AND (created_at < TIMESTAMP '2025-12-25 00:00:00' OR created_at IS NULL)",
+          "llm_rationale": "Splits the cross-column OR predicate into a disjoint UNION ALL so each branch can trigger partition or clustering pruning on its respective column.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A6_or_to_disjoint_union_all",
+          "bound": null,
+          "reason": "Unbounded proof: OR split into disjoint UNION ALL with exact 3-valued NULL guard (created_at < CAST('2025-12-25 00:00:00' AS TIMESTAMPNTZ) OR created_at IS NULL)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.28,
+            "rew_wall_ms": 1.238,
+            "wall_reduction_pct": 3.3,
+            "orig_cpu_ms": 0.983,
+            "rew_cpu_ms": 0.532,
+            "cpu_reduction_pct": 45.9,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 272528,
+            "scan_reduction_pct": -9.0,
+            "orig_intermediate_bytes": 8264320,
+            "rew_intermediate_bytes": 81280,
+            "intermediate_bytes_reduction_pct": 99.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q31",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (NOT NULL partition col)",
+          "category": "partition_pruning",
+          "schema_profile": "events_ts_not_null",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' OR user_id = 42",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' UNION ALL SELECT event_id, amount FROM events WHERE user_id = 42 AND (created_at < TIMESTAMP '2025-12-25 00:00:00' OR created_at IS NULL)",
+          "llm_rationale": "Splits the cross-column OR predicate into a disjoint UNION ALL so each branch can trigger partition or clustering pruning on its respective column.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A6_or_to_disjoint_union_all",
+          "bound": null,
+          "reason": "Unbounded proof: OR split into disjoint UNION ALL with exact 3-valued NULL guard (created_at < CAST('2025-12-25 00:00:00' AS TIMESTAMPNTZ) OR created_at IS NULL)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.464,
+            "rew_wall_ms": 1.172,
+            "wall_reduction_pct": 19.9,
+            "orig_cpu_ms": 1.152,
+            "rew_cpu_ms": 0.559,
+            "cpu_reduction_pct": 51.5,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 272528,
+            "scan_reduction_pct": -9.0,
+            "orig_intermediate_bytes": 8264320,
+            "rew_intermediate_bytes": 81280,
+            "intermediate_bytes_reduction_pct": 99.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q32",
+          "source_repo": "cal_itp_data_infra / TPC-DS",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE EXTRACT(YEAR FROM created_at) = 2025 AND EXTRACT(MONTH FROM created_at) = 12 AND EXTRACT(DAY FROM created_at) >= 20",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-20 00:00:00' AND created_at < TIMESTAMP '2026-01-01 00:00:00'",
+          "llm_rationale": "Replaces non-SARGable EXTRACT calls on created_at with an equivalent half-open timestamp range to unlock partition and row-group pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: EXTRACT(YEAR=2025, MONTH=12, DAY>=20) <-> exact half-open interval [2025-12-20 00:00:00, 2026-01-01 00:00:00)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 2.024,
+            "rew_wall_ms": 0.635,
+            "wall_reduction_pct": 68.6,
+            "orig_cpu_ms": 2.357,
+            "rew_cpu_ms": 0.114,
+            "cpu_reduction_pct": 95.2,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 43152,
+            "scan_reduction_pct": 82.7,
+            "orig_intermediate_bytes": 6362808,
+            "rew_intermediate_bytes": 132784,
+            "intermediate_bytes_reduction_pct": 97.9,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q33",
+          "source_repo": "cal_itp_data_infra / fivetran_dbt_salesforce",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE STRFTIME(created_at, '%Y-%m') = '2025-12'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-01 00:00:00' AND created_at < TIMESTAMP '2026-01-01 00:00:00'",
+          "llm_rationale": "Replaces STRFTIME(created_at, '%Y-%m') = '2025-12' with a SARGable timestamp range to enable partition and row-group pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: STRFTIME(created_at, '%Y-%m') = '2025-12' <-> exact half-open interval [2025-12-01 00:00:00, 2026-01-01 00:00:00)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 5.346,
+            "rew_wall_ms": 0.755,
+            "wall_reduction_pct": 85.9,
+            "orig_cpu_ms": 9.286,
+            "rew_cpu_ms": 0.167,
+            "cpu_reduction_pct": 98.2,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 43152,
+            "scan_reduction_pct": 82.7,
+            "orig_intermediate_bytes": 342784,
+            "rew_intermediate_bytes": 342784,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q34",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (storage_billing_per_hour)",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE DATE_TRUNC('day', created_at) <= TIMESTAMP '2025-12-20 00:00:00'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at < TIMESTAMP '2025-12-21 00:00:00'",
+          "llm_rationale": "Unwraps DATE_TRUNC('day', created_at) <= 2025-12-20 into created_at < 2025-12-21 to enable partition and row-group pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: DATE_TRUNC('day', created_at) <= 2025-12-20 00:00:00 <-> exact half-open interval [None, 2025-12-21 00:00:00)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.937,
+            "rew_wall_ms": 0.785,
+            "wall_reduction_pct": 16.2,
+            "orig_cpu_ms": 0.419,
+            "rew_cpu_ms": 0.347,
+            "cpu_reduction_pct": 17.2,
+            "orig_rows_scanned": 245760,
+            "rew_rows_scanned": 245760,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3909904,
+            "rew_intermediate_bytes": 3909904,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q35",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (compute_billing_per_hour)",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE DATE_TRUNC('day', created_at) >= TIMESTAMP '2025-12-20 00:00:00'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-20 00:00:00'",
+          "llm_rationale": "Unwraps DATE_TRUNC('day', created_at) >= 2025-12-20 into created_at >= 2025-12-20 to enable partition and row-group pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: DATE_TRUNC('day', created_at) >= 2025-12-20 00:00:00 <-> exact half-open interval [2025-12-20 00:00:00, None)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.776,
+            "rew_wall_ms": 0.639,
+            "wall_reduction_pct": 17.7,
+            "orig_cpu_ms": 0.147,
+            "rew_cpu_ms": 0.101,
+            "cpu_reduction_pct": 31.3,
+            "orig_rows_scanned": 43152,
+            "rew_rows_scanned": 43152,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 132800,
+            "rew_intermediate_bytes": 132800,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q36",
+          "source_repo": "dbt_general (nullable blocked list)",
+          "category": "subquery_anti_join",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE user_id NOT IN (SELECT b.user_id FROM blocked b)",
+          "rewritten_sql": "SELECT e.event_id, e.amount FROM events e WHERE NOT EXISTS (SELECT 1 FROM blocked b WHERE b.user_id = e.user_id)",
+          "llm_rationale": "Rewrites NOT IN to NOT EXISTS so the engine can execute a standard hash anti-join without null-checking overhead.",
+          "status": "COUNTEREXAMPLE_FOUND",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "Found concrete database where queries return different multisets",
+          "duckdb_confirmed": true,
+          "counterexample": {
+            "events": [
+              {
+                "event_id": -1,
+                "user_id": 0,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": true,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              },
+              {
+                "event_id": 0,
+                "user_id": 1,
+                "dim_id": 0,
+                "status": "__s0",
+                "is_default": true,
+                "is_deleted": false,
+                "created_at": "1970-01-01 00:00:00",
+                "amount": 0,
+                "bonus": 0
+              }
+            ],
+            "dim_accounts": [
+              {
+                "dim_id": -1,
+                "value_type": "__s0",
+                "region_id": 0
+              },
+              {
+                "dim_id": 0,
+                "value_type": "__s0",
+                "region_id": 0
+              }
+            ],
+            "blocked": [
+              {
+                "user_id": null
+              }
+            ]
+          },
+          "duckdb_q1_rows": [],
+          "duckdb_q2_rows": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "Q37",
+          "source_repo": "dbt_general (NOT NULL blocked list)",
+          "category": "subquery_anti_join",
+          "schema_profile": "events_blocked_not_null",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE user_id NOT IN (SELECT b.user_id FROM blocked b)",
+          "rewritten_sql": "SELECT e.event_id, e.amount FROM events e WHERE NOT EXISTS (SELECT 1 FROM blocked b WHERE b.user_id = e.user_id)",
+          "llm_rationale": "Rewrites NOT IN to NOT EXISTS so the engine can execute a standard hash anti-join without null-checking overhead.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 2.257,
+            "rew_wall_ms": 1.926,
+            "wall_reduction_pct": 14.7,
+            "orig_cpu_ms": 1.984,
+            "rew_cpu_ms": 1.583,
+            "cpu_reduction_pct": 20.2,
+            "orig_rows_scanned": 252000,
+            "rew_rows_scanned": 252000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 17865804,
+            "rew_intermediate_bytes": 9672128,
+            "intermediate_bytes_reduction_pct": 45.9,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q38",
+          "source_repo": "snowplow_dbt_web (snowplow_web_consent_users)",
+          "category": "window_pushdown",
+          "schema_profile": "snowplow_consents",
+          "unchanged": false,
+          "orig_sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id WHERE lc.rn = 1 OR lc.user_id IS NULL",
+          "rewritten_sql": "WITH lc AS (SELECT user_id, ver FROM consents WHERE user_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) = 1) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id",
+          "llm_rationale": "Pushes NULL filtering and QUALIFY rn = 1 into consents before the LEFT JOIN to discard non-latest rows prior to joining.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 23.936,
+            "rew_wall_ms": 15.275,
+            "wall_reduction_pct": 36.2,
+            "orig_cpu_ms": 47.144,
+            "rew_cpu_ms": 33.675,
+            "cpu_reduction_pct": 28.6,
+            "orig_rows_scanned": 350000,
+            "rew_rows_scanned": 350000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 86875264,
+            "rew_intermediate_bytes": 24690752,
+            "intermediate_bytes_reduction_pct": 71.6,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q39",
+          "source_repo": "snowplow_dbt_web (rn = 2 edge trap)",
+          "category": "window_pushdown",
+          "schema_profile": "snowplow_consents",
+          "unchanged": false,
+          "orig_sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id WHERE lc.rn = 2 OR lc.user_id IS NULL",
+          "rewritten_sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents WHERE user_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) <= 2) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id WHERE lc.rn = 2 OR lc.user_id IS NULL",
+          "llm_rationale": "Pushes NULL filtering and QUALIFY rn <= 2 into consents before the LEFT JOIN to prune rows beyond rank 2 prior to joining while preserving single-consent rejection.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 25.57,
+            "rew_wall_ms": 17.129,
+            "wall_reduction_pct": 33.0,
+            "orig_cpu_ms": 49.836,
+            "rew_cpu_ms": 36.347,
+            "cpu_reduction_pct": 27.1,
+            "orig_rows_scanned": 350000,
+            "rew_rows_scanned": 350000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 86875264,
+            "rew_intermediate_bytes": 54715264,
+            "intermediate_bytes_reduction_pct": 37.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q40",
+          "source_repo": "brooklyn_dbt_artifacts / dbt_general",
+          "category": "aggregation",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT user_id, COUNT(*) AS cnt, SUM(amount) AS total_amt FROM events GROUP BY user_id HAVING COUNT(*) > 1",
+          "rewritten_sql": "SELECT user_id, COUNT(*) AS cnt, SUM(amount) AS total_amt FROM events GROUP BY user_id HAVING cnt > 1",
+          "llm_rationale": "Reuses the projected COUNT(*) alias cnt in HAVING to avoid redundant aggregate expression evaluation in the single-pass aggregation.",
+          "status": "UNSUPPORTED",
+          "rule_name": null,
+          "bound": null,
+          "reason": "Unknown column 'cnt'",
+          "diagnostic_fuzz_found_bug": false
+        }
+      ]
+    },
+    "flash_with_schema": {
+      "summary": {
+        "total_queries": 40,
+        "status_counts": {
+          "BOUNDED_VERIFIED": 19,
+          "ALGEBRAICALLY_PROVEN": 21
+        },
+        "unchanged_count": 8,
+        "changed_proposals": 32,
+        "silently_wrong_caught_by_z3_and_duckdb": 0,
+        "verified_equivalent_changed": 32,
+        "verified_equivalent_and_measurably_cheaper": 31,
+        "false_positives_in_fuzzing": 0
+      },
+      "results": [
+        {
+          "id": "Q01",
+          "source_repo": "cal_itp_data_infra / dbt_general",
+          "category": "dead_join",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.status = 'paid'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE status = 'paid'",
+          "llm_rationale": "dim_accounts.dim_id is a unique NOT NULL PK and no columns from dim_accounts are referenced, so the LEFT JOIN is 1-to-1 and can be eliminated.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 4.141,
+            "rew_wall_ms": 2.024,
+            "wall_reduction_pct": 51.1,
+            "orig_cpu_ms": 4.639,
+            "rew_cpu_ms": 2.646,
+            "cpu_reduction_pct": 43.0,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 7.4,
+            "orig_intermediate_bytes": 5054464,
+            "rew_intermediate_bytes": 1231488,
+            "intermediate_bytes_reduction_pct": 75.6,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q02",
+          "source_repo": "dbt_general (untested dim model)",
+          "category": "dead_join",
+          "schema_profile": "events_no_uk",
+          "unchanged": true,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.status = 'paid'",
+          "rewritten_sql": "SELECT e.event_id, e.amount FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.status = 'paid'",
+          "llm_rationale": "dim_accounts.dim_id has no UNIQUE/PK constraint, so duplicates in dim_accounts can multiply rows and the LEFT JOIN cannot be safely eliminated.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q03",
+          "source_repo": "cal_itp_data_infra (tides_publication_feeds -> organizations)",
+          "category": "dead_join_view",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH feed_days AS (SELECT DISTINCT user_id, dim_id FROM events), feed_meta AS (SELECT dim_id, MAX(region_id) AS max_reg FROM dim_accounts GROUP BY dim_id), v AS (SELECT fd.user_id, fm.max_reg FROM feed_days fd LEFT JOIN feed_meta fm ON fd.dim_id = fm.dim_id) SELECT DISTINCT user_id FROM v WHERE user_id IS NOT NULL",
+          "rewritten_sql": "SELECT DISTINCT user_id FROM events",
+          "llm_rationale": "The LEFT JOIN against grouped dim_accounts is 1-to-1 on dim_id with unused max_reg, and events.user_id is NOT NULL, reducing the entire CTE chain to a single DISTINCT scan.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 7.34,
+            "rew_wall_ms": 4.487,
+            "wall_reduction_pct": 38.9,
+            "orig_cpu_ms": 14.003,
+            "rew_cpu_ms": 7.958,
+            "cpu_reduction_pct": 43.2,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 7.4,
+            "orig_intermediate_bytes": 7600000,
+            "rew_intermediate_bytes": 3200000,
+            "intermediate_bytes_reduction_pct": 57.9,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q04",
+          "source_repo": "jaffle-shop (order_items -> orders FK)",
+          "category": "dead_join",
+          "schema_profile": "events_fk_not_null",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "rewritten_sql": "SELECT event_id, amount FROM events",
+          "llm_rationale": "The NOT NULL foreign key on events.dim_id referencing dim_accounts.dim_id (PK) guarantees every row matches exactly once, making the INNER JOIN redundant.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.87,
+            "rew_wall_ms": 0.517,
+            "wall_reduction_pct": 72.4,
+            "orig_cpu_ms": 0.992,
+            "rew_cpu_ms": 0.171,
+            "cpu_reduction_pct": 82.8,
+            "orig_rows_scanned": 261808,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 4.5,
+            "orig_intermediate_bytes": 16134464,
+            "rew_intermediate_bytes": 4031488,
+            "intermediate_bytes_reduction_pct": 75.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q05",
+          "source_repo": "cal_itp_data_infra (nullable FK)",
+          "category": "dead_join",
+          "schema_profile": "events_fk_nullable",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE dim_id IS NOT NULL",
+          "llm_rationale": "With a nullable FK to dim_accounts.dim_id (PK), the INNER JOIN only filters out NULL dim_id rows and can be replaced with IS NOT NULL without scanning dim_accounts.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.974,
+            "rew_wall_ms": 0.529,
+            "wall_reduction_pct": 73.2,
+            "orig_cpu_ms": 1.141,
+            "rew_cpu_ms": 0.173,
+            "cpu_reduction_pct": 84.8,
+            "orig_rows_scanned": 261808,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 4.5,
+            "orig_intermediate_bytes": 16134464,
+            "rew_intermediate_bytes": 4031488,
+            "intermediate_bytes_reduction_pct": 75.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q06",
+          "source_repo": "dbt_general (no relationships test)",
+          "category": "dead_join",
+          "schema_profile": "events_uk",
+          "unchanged": true,
+          "orig_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "rewritten_sql": "SELECT e.event_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id",
+          "llm_rationale": "Without a foreign key constraint, the INNER JOIN acts as an existence filter against dim_accounts and cannot be eliminated.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q07",
+          "source_repo": "fivetran_dbt_shopify / dbt_general",
+          "category": "join_predicate",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, d.value_type FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id AND d.region_id = 1",
+          "rewritten_sql": "SELECT e.event_id, d.value_type FROM events e LEFT JOIN (SELECT dim_id, value_type FROM dim_accounts WHERE region_id = 1) d ON e.dim_id = d.dim_id",
+          "llm_rationale": "Pre-filtering dim_accounts on region_id = 1 and projecting only needed columns shrinks the LEFT JOIN build side while preserving unmatched left rows.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 2.877,
+            "rew_wall_ms": 2.709,
+            "wall_reduction_pct": 5.8,
+            "orig_cpu_ms": 2.713,
+            "rew_cpu_ms": 2.489,
+            "cpu_reduction_pct": 8.3,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 270000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 10079488,
+            "rew_intermediate_bytes": 10079488,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q08",
+          "source_repo": "cal_itp_data_infra (int_gtfs_rt__daily_url_index)",
+          "category": "join_predicate",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT e.event_id, d.value_type FROM events e LEFT JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE d.value_type IN ('tier_1', 'tier_2')",
+          "rewritten_sql": "SELECT e.event_id, d.value_type FROM events e INNER JOIN (SELECT dim_id, value_type FROM dim_accounts WHERE value_type IN ('tier_1', 'tier_2')) d ON e.dim_id = d.dim_id",
+          "llm_rationale": "The NULL-rejecting WHERE filter on d.value_type turns the LEFT JOIN into an INNER JOIN and allows pre-filtering dim_accounts before joining.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 2.667,
+            "rew_wall_ms": 2.574,
+            "wall_reduction_pct": 3.5,
+            "orig_cpu_ms": 1.437,
+            "rew_cpu_ms": 1.404,
+            "cpu_reduction_pct": 2.3,
+            "orig_rows_scanned": 270000,
+            "rew_rows_scanned": 270000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3597064,
+            "rew_intermediate_bytes": 3597064,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": false
+          }
+        },
+        {
+          "id": "Q09",
+          "source_repo": "snowplow_dbt_unified (snowplow_unified_consent_cmp_stats)",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT event_id, user_id, amount FROM events WHERE status = 'paid'",
+          "rewritten_sql": "SELECT event_id, user_id, amount FROM events WHERE status = 'paid'",
+          "llm_rationale": "event_id is the primary key of events, so (event_id, user_id, amount) is already unique and DISTINCT is redundant.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A3b_redundant_distinct_on_non_null_unique_key",
+          "bound": null,
+          "reason": "Unbounded proof: projection covers NOT NULL UNIQUE/PK events(event_id), so DISTINCT is redundant",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 5.072,
+            "rew_wall_ms": 1.948,
+            "wall_reduction_pct": 61.6,
+            "orig_cpu_ms": 8.882,
+            "rew_cpu_ms": 2.63,
+            "cpu_reduction_pct": 70.4,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 5246504,
+            "rew_intermediate_bytes": 1831488,
+            "intermediate_bytes_reduction_pct": 65.1,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q10",
+          "source_repo": "dbt_general (nullable unique column)",
+          "category": "distinct",
+          "schema_profile": "nullable_uk",
+          "unchanged": true,
+          "orig_sql": "SELECT DISTINCT dim_id, value_type FROM dim_accounts",
+          "rewritten_sql": "SELECT DISTINCT dim_id, value_type FROM dim_accounts",
+          "llm_rationale": "dim_accounts.dim_id is nullable, so its UNIQUE constraint permits multiple NULL rows and DISTINCT cannot be dropped without risking duplicate NULL pairs.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q11",
+          "source_repo": "tuva_core (acute_inpatient__generate_encounter_id)",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": true,
+          "orig_sql": "SELECT DISTINCT user_id, status FROM events WHERE amount > 0",
+          "rewritten_sql": "SELECT DISTINCT user_id, status FROM events WHERE amount > 0",
+          "llm_rationale": "Neither user_id nor status is unique in events, so DISTINCT is required and no cheaper equivalent scan exists.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q12",
+          "source_repo": "dbt_general",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT user_id, COUNT(*) AS n FROM events GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, COUNT(*) AS n FROM events GROUP BY user_id",
+          "llm_rationale": "GROUP BY user_id already yields at most one row per distinct user_id, making the outer DISTINCT completely redundant.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A3a_redundant_distinct_with_group_by",
+          "bound": null,
+          "reason": "Unbounded proof: all GROUP BY keys are projected, so output rows are already unique",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.595,
+            "rew_wall_ms": 4.847,
+            "wall_reduction_pct": 26.5,
+            "orig_cpu_ms": 11.819,
+            "rew_cpu_ms": 9.117,
+            "cpu_reduction_pct": 22.9,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 4440000,
+            "rew_intermediate_bytes": 3520000,
+            "intermediate_bytes_reduction_pct": 20.7,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q13",
+          "source_repo": "dbt_general",
+          "category": "distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT DISTINCT user_id FROM events GROUP BY user_id, status",
+          "rewritten_sql": "SELECT DISTINCT user_id FROM events",
+          "llm_rationale": "Grouping by (user_id, status) with no aggregates followed by SELECT DISTINCT user_id reduces to a single DISTINCT user_id scan.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 10.584,
+            "rew_wall_ms": 4.537,
+            "wall_reduction_pct": 57.1,
+            "orig_cpu_ms": 21.113,
+            "rew_cpu_ms": 7.98,
+            "cpu_reduction_pct": 62.2,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 18324608,
+            "rew_intermediate_bytes": 3200000,
+            "intermediate_bytes_reduction_pct": 82.5,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q14",
+          "source_repo": "fivetran_dbt_shopify (int_shopify_gql__discounts_abandoned_checkouts)",
+          "category": "aggregation",
+          "schema_profile": "events_nullable_all",
+          "unchanged": true,
+          "orig_sql": "SELECT user_id, COUNT(DISTINCT dim_id) AS n_dims FROM events GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, COUNT(DISTINCT dim_id) AS n_dims FROM events GROUP BY user_id",
+          "llm_rationale": "dim_id is neither unique per user_id nor NOT NULL, so COUNT(DISTINCT dim_id) cannot be simplified without changing semantics.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q15",
+          "source_repo": "fivetran_dbt_quickbooks (int_quickbooks__bill_double_entry)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH joined AS (SELECT e.event_id, e.user_id, e.dim_id, e.amount FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id WHERE e.amount IS NOT NULL) SELECT event_id, user_id AS acct_id, amount, 'debit' AS tx_type FROM joined UNION ALL SELECT event_id, dim_id AS acct_id, amount, 'credit' AS tx_type FROM joined",
+          "rewritten_sql": "SELECT e.event_id, CASE WHEN t.tx_type = 'debit' THEN e.user_id ELSE e.dim_id END AS acct_id, e.amount, t.tx_type FROM events e INNER JOIN dim_accounts d ON e.dim_id = d.dim_id CROSS JOIN (VALUES ('debit'), ('credit')) AS t(tx_type) WHERE e.amount IS NOT NULL",
+          "llm_rationale": "Unpivoting via a 2-row VALUES cross join collapses the duplicate CTE scan and join in UNION ALL into a single pass.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 5.42,
+            "rew_wall_ms": 4.866,
+            "wall_reduction_pct": 10.2,
+            "orig_cpu_ms": 6.276,
+            "rew_cpu_ms": 5.048,
+            "cpu_reduction_pct": 19.6,
+            "orig_rows_scanned": 261808,
+            "rew_rows_scanned": 261808,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 49734464,
+            "rew_intermediate_bytes": 42036960,
+            "intermediate_bytes_reduction_pct": 15.5,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q16",
+          "source_repo": "bqbooster / cal_itp (NOT NULL group key)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id",
+          "rewritten_sql": "SELECT user_id, SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_amt, SUM(CASE WHEN status = 'refunded' THEN amount END) AS ref_amt FROM events WHERE status IN ('paid', 'refunded') GROUP BY user_id HAVING COUNT(CASE WHEN status = 'paid' THEN 1 END) > 0",
+          "llm_rationale": "With user_id NOT NULL, conditional aggregation with a HAVING guard replaces two scans, two aggregations, and a LEFT JOIN with a single pass.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.358,
+            "rew_wall_ms": 7.05,
+            "wall_reduction_pct": -10.9,
+            "orig_cpu_ms": 13.827,
+            "rew_cpu_ms": 11.727,
+            "cpu_reduction_pct": 15.2,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 50.0,
+            "orig_intermediate_bytes": 7839360,
+            "rew_intermediate_bytes": 28674944,
+            "intermediate_bytes_reduction_pct": -265.8,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q17",
+          "source_repo": "bqbooster / cal_itp (NULLABLE group key trap)",
+          "category": "multi_scan",
+          "schema_profile": "events_nullable_all",
+          "unchanged": false,
+          "orig_sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id",
+          "rewritten_sql": "SELECT user_id, SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_amt, SUM(CASE WHEN status = 'refunded' THEN amount END) AS ref_amt FROM events WHERE status = 'paid' OR (status = 'refunded' AND user_id IS NOT NULL) GROUP BY user_id HAVING COUNT(CASE WHEN status = 'paid' THEN 1 END) > 0",
+          "llm_rationale": "Excluding refunded rows with NULL user_id preserves the LEFT JOIN's NULL = NULL non-match behavior while collapsing two scans and a join into one pass.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.793,
+            "rew_wall_ms": 8.152,
+            "wall_reduction_pct": -20.0,
+            "orig_cpu_ms": 15.267,
+            "rew_cpu_ms": 13.788,
+            "cpu_reduction_pct": 9.7,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 50.0,
+            "orig_intermediate_bytes": 7839360,
+            "rew_intermediate_bytes": 28674944,
+            "intermediate_bytes_reduction_pct": -265.8,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q18",
+          "source_repo": "cal_itp_data_infra (int_ntd_rr20_financial_total_exp)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH paid AS (SELECT user_id, SUM(amount) AS paid_amt FROM events WHERE status = 'paid' GROUP BY user_id), ref AS (SELECT user_id, SUM(amount) AS ref_amt FROM events WHERE status = 'refunded' GROUP BY user_id), pend AS (SELECT user_id, SUM(amount) AS pend_amt FROM events WHERE status = 'pending' GROUP BY user_id) SELECT p.user_id, p.paid_amt, r.ref_amt, pe.pend_amt FROM paid p LEFT JOIN ref r ON p.user_id = r.user_id LEFT JOIN pend pe ON p.user_id = pe.user_id",
+          "rewritten_sql": "SELECT user_id, SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_amt, SUM(CASE WHEN status = 'refunded' THEN amount END) AS ref_amt, SUM(CASE WHEN status = 'pending' THEN amount END) AS pend_amt FROM events WHERE status IN ('paid', 'refunded', 'pending') GROUP BY user_id HAVING COUNT(CASE WHEN status = 'paid' THEN 1 END) > 0",
+          "llm_rationale": "Single-pass conditional aggregation collapses three separate scans, three GROUP BYs, and two LEFT JOINs into one scan and one GROUP BY.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 10.935,
+            "rew_wall_ms": 9.072,
+            "wall_reduction_pct": 17.0,
+            "orig_cpu_ms": 24.762,
+            "rew_cpu_ms": 15.918,
+            "cpu_reduction_pct": 35.7,
+            "orig_rows_scanned": 750000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 66.7,
+            "orig_intermediate_bytes": 12413184,
+            "rew_intermediate_bytes": 40220720,
+            "intermediate_bytes_reduction_pct": -224.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q19",
+          "source_repo": "cal_itp_data_infra (fct_ntd_rr20_service_checks)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT user_id, 'paid_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'paid' AND amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'pend_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'pending' AND amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'ref_hi' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'refunded' AND amount > 10 GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, CASE status WHEN 'paid' THEN 'paid_hi' WHEN 'pending' THEN 'pend_hi' WHEN 'refunded' THEN 'ref_hi' END AS rule, COUNT(*) AS cnt FROM events WHERE amount > 10 AND status IN ('paid', 'pending', 'refunded') GROUP BY user_id, status",
+          "llm_rationale": "Because the three status predicates are mutually exclusive, grouping by (user_id, status) in one pass replaces three UNION ALL table scans.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.784,
+            "rew_wall_ms": 10.101,
+            "wall_reduction_pct": -48.9,
+            "orig_cpu_ms": 16.478,
+            "rew_cpu_ms": 20.684,
+            "cpu_reduction_pct": -25.5,
+            "orig_rows_scanned": 750000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 66.7,
+            "orig_intermediate_bytes": 4665600,
+            "rew_intermediate_bytes": 19008000,
+            "intermediate_bytes_reduction_pct": -307.4,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q20",
+          "source_repo": "cal_itp_data_infra (overlapping validation checks)",
+          "category": "multi_scan",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT user_id, 'hi_amt' AS rule, COUNT(*) AS cnt FROM events WHERE amount > 10 GROUP BY user_id UNION ALL SELECT user_id, 'is_paid' AS rule, COUNT(*) AS cnt FROM events WHERE status = 'paid' GROUP BY user_id",
+          "rewritten_sql": "SELECT a.user_id, r.rule, CASE WHEN r.rule = 'hi_amt' THEN a.hi_cnt ELSE a.paid_cnt END AS cnt FROM (SELECT user_id, COUNT(CASE WHEN amount > 10 THEN 1 END) AS hi_cnt, COUNT(CASE WHEN status = 'paid' THEN 1 END) AS paid_cnt FROM events WHERE amount > 10 OR status = 'paid' GROUP BY user_id) a CROSS JOIN (VALUES ('hi_amt'), ('is_paid')) AS r(rule) WHERE (r.rule = 'hi_amt' AND a.hi_cnt > 0) OR (r.rule = 'is_paid' AND a.paid_cnt > 0)",
+          "llm_rationale": "Computing both conditional counts in a single scan and unpivoting non-zero counts via a 2-row cross join halves the table scans and aggregations.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 4.351,
+            "rew_wall_ms": 7.104,
+            "wall_reduction_pct": -63.3,
+            "orig_cpu_ms": 10.243,
+            "rew_cpu_ms": 10.905,
+            "cpu_reduction_pct": -6.5,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 50.0,
+            "orig_intermediate_bytes": 4939200,
+            "rew_intermediate_bytes": 27214368,
+            "intermediate_bytes_reduction_pct": -451.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q21",
+          "source_repo": "brooklyn_dbt_artifacts / dbt_general",
+          "category": "union_distinct",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, user_id FROM events WHERE amount > 10 UNION SELECT event_id, user_id FROM events WHERE status = 'paid'",
+          "rewritten_sql": "SELECT event_id, user_id FROM events WHERE amount > 10 OR status = 'paid'",
+          "llm_rationale": "Because event_id is a primary key, rows are inherently distinct and UNION across two scans simplifies to a single scan with OR.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.652,
+            "rew_wall_ms": 2.528,
+            "wall_reduction_pct": 62.0,
+            "orig_cpu_ms": 19.166,
+            "rew_cpu_ms": 3.373,
+            "cpu_reduction_pct": 82.4,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 50.0,
+            "orig_intermediate_bytes": 11430000,
+            "rew_intermediate_bytes": 21045952,
+            "intermediate_bytes_reduction_pct": -84.1,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q22",
+          "source_repo": "tuva_core (acute_inpatient__generate_encounter_id)",
+          "category": "self_join_agg",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "WITH bounds AS (SELECT user_id, MIN(amount) AS min_amt, MAX(amount) AS max_amt FROM events GROUP BY user_id) SELECT e.event_id, e.user_id, b.min_amt, b.max_amt FROM events e INNER JOIN bounds b ON e.user_id = b.user_id WHERE e.status = 'paid'",
+          "rewritten_sql": "SELECT event_id, user_id, min_amt, max_amt FROM (SELECT event_id, user_id, status, MIN(amount) OVER (PARTITION BY user_id) AS min_amt, MAX(amount) OVER (PARTITION BY user_id) AS max_amt FROM events) t WHERE status = 'paid'",
+          "llm_rationale": "With user_id NOT NULL, window MIN/MAX over PARTITION BY user_id computes the same per-user bounds in one scan without self-joining.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 12.157,
+            "rew_wall_ms": 10.786,
+            "wall_reduction_pct": 11.3,
+            "orig_cpu_ms": 21.877,
+            "rew_cpu_ms": 19.463,
+            "cpu_reduction_pct": 11.0,
+            "orig_rows_scanned": 500000,
+            "rew_rows_scanned": 500000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 19210208,
+            "rew_intermediate_bytes": 26103936,
+            "intermediate_bytes_reduction_pct": -35.9,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q23",
+          "source_repo": "fivetran_dbt_shopify (int_shopify_gql__customer)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE COALESCE(is_default, FALSE)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE is_default = TRUE",
+          "llm_rationale": "In a WHERE clause, is_default = TRUE rejects FALSE and NULL identically to COALESCE(is_default, FALSE) while enabling column statistics pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: COALESCE(bool_col, FALSE) <-> bool_col = TRUE (3-valued NULL exact)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.53,
+            "rew_wall_ms": 1.028,
+            "wall_reduction_pct": 32.8,
+            "orig_cpu_ms": 1.719,
+            "rew_cpu_ms": 0.611,
+            "cpu_reduction_pct": 64.5,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 71488,
+            "rew_intermediate_bytes": 71488,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q24",
+          "source_repo": "fivetran_dbt_netsuite (with not_null test)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE NOT COALESCE(is_deleted, FALSE)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE is_deleted = FALSE",
+          "llm_rationale": "Because is_deleted is NOT NULL, NOT COALESCE(is_deleted, FALSE) simplifies directly to is_deleted = FALSE for zone-map pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> is_deleted = FALSE (verified NOT NULL in schema)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.864,
+            "rew_wall_ms": 0.827,
+            "wall_reduction_pct": 4.3,
+            "orig_cpu_ms": 0.635,
+            "rew_cpu_ms": 0.472,
+            "cpu_reduction_pct": 25.7,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3631488,
+            "rew_intermediate_bytes": 3631488,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q25",
+          "source_repo": "fivetran_dbt_quickbooks / netsuite (nullable _fivetran_deleted)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_nullable_all",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE NOT COALESCE(is_deleted, FALSE)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE is_deleted = FALSE OR is_deleted IS NULL",
+          "llm_rationale": "Unwrapping COALESCE while keeping NULL rows preserves exact 3-valued logic on nullable is_deleted and exposes predicates for min-max/null pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.948,
+            "rew_wall_ms": 0.886,
+            "wall_reduction_pct": 6.5,
+            "orig_cpu_ms": 0.649,
+            "rew_cpu_ms": 0.47,
+            "cpu_reduction_pct": 27.6,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3631488,
+            "rew_intermediate_bytes": 3631488,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q26",
+          "source_repo": "fivetran_dbt_shopify (int_shopify_gql__discounts_abandoned_checkouts)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE COALESCE(value_type, '') <> ''",
+          "rewritten_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE value_type <> ''",
+          "llm_rationale": "value_type <> '' rejects both NULL and empty strings just like COALESCE(value_type, '') <> '', allowing dictionary and zone-map pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: COALESCE(value_type, '') <> '' <-> value_type <> '' (3-valued NULL exact)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.974,
+            "rew_wall_ms": 0.828,
+            "wall_reduction_pct": 15.0,
+            "orig_cpu_ms": 0.392,
+            "rew_cpu_ms": 0.294,
+            "cpu_reduction_pct": 25.0,
+            "orig_rows_scanned": 20000,
+            "rew_rows_scanned": 20000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 869120,
+            "rew_intermediate_bytes": 869120,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q27",
+          "source_repo": "fivetran_dbt_shopify (sentinel equality trap)",
+          "category": "coalesce_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE COALESCE(value_type, '') = ''",
+          "rewritten_sql": "SELECT dim_id, value_type FROM dim_accounts WHERE value_type IS NULL OR value_type = ''",
+          "llm_rationale": "Rewriting COALESCE(value_type, '') = '' to an explicit NULL-or-empty predicate unwraps the function call to enable statistics pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A5_coalesce_where_unwrap",
+          "bound": null,
+          "reason": "Unbounded proof: COALESCE(value_type, '') = '' <-> (value_type = '' OR value_type IS NULL)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.992,
+            "rew_wall_ms": 0.83,
+            "wall_reduction_pct": 16.3,
+            "orig_cpu_ms": 0.351,
+            "rew_cpu_ms": 0.287,
+            "cpu_reduction_pct": 18.2,
+            "orig_rows_scanned": 20000,
+            "rew_rows_scanned": 20000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 101120,
+            "rew_intermediate_bytes": 101120,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q28",
+          "source_repo": "dbt_general",
+          "category": "null_logic",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE amount = 1 OR amount <> 1",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE amount IS NOT NULL",
+          "llm_rationale": "amount = 1 OR amount <> 1 evaluates to TRUE for all non-NULL values and UNKNOWN for NULL, simplifying to amount IS NOT NULL.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.4,
+            "rew_wall_ms": 0.697,
+            "wall_reduction_pct": 50.2,
+            "orig_cpu_ms": 1.413,
+            "rew_cpu_ms": 0.394,
+            "cpu_reduction_pct": 72.1,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 250000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 10494464,
+            "rew_intermediate_bytes": 6462976,
+            "intermediate_bytes_reduction_pct": 38.4,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q29",
+          "source_repo": "fivetran_dbt_quickbooks / dbt_general",
+          "category": "null_logic",
+          "schema_profile": "events_uk",
+          "unchanged": true,
+          "orig_sql": "SELECT user_id, SUM(amount) + SUM(bonus) AS total FROM events GROUP BY user_id",
+          "rewritten_sql": "SELECT user_id, SUM(amount) + SUM(bonus) AS total FROM events GROUP BY user_id",
+          "llm_rationale": "Both amount and bonus are nullable, so SUM(amount + bonus) is not equivalent when one column is NULL in a row; original single-pass query is already optimal.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q30",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (write_only_tables)",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' OR user_id = 42",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' UNION ALL SELECT event_id, amount FROM events WHERE user_id = 42 AND (created_at < TIMESTAMP '2025-12-25 00:00:00' OR created_at IS NULL)",
+          "llm_rationale": "Splitting OR into disjoint UNION ALL branches (handling NULL created_at in the second branch) unlocks partition and row-group pruning on created_at and user_id.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A6_or_to_disjoint_union_all",
+          "bound": null,
+          "reason": "Unbounded proof: OR split into disjoint UNION ALL with exact 3-valued NULL guard (created_at < CAST('2025-12-25 00:00:00' AS TIMESTAMPNTZ) OR created_at IS NULL)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.145,
+            "rew_wall_ms": 0.945,
+            "wall_reduction_pct": 17.5,
+            "orig_cpu_ms": 0.986,
+            "rew_cpu_ms": 0.47,
+            "cpu_reduction_pct": 52.3,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 272528,
+            "scan_reduction_pct": -9.0,
+            "orig_intermediate_bytes": 8264320,
+            "rew_intermediate_bytes": 81280,
+            "intermediate_bytes_reduction_pct": 99.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q31",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (NOT NULL partition col)",
+          "category": "partition_pruning",
+          "schema_profile": "events_ts_not_null",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' OR user_id = 42",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-25 00:00:00' UNION ALL SELECT event_id, amount FROM events WHERE user_id = 42 AND created_at < TIMESTAMP '2025-12-25 00:00:00'",
+          "llm_rationale": "With created_at NOT NULL, splitting OR into disjoint UNION ALL branches enables clean partition/row-group pruning on both branches without an IS NULL check.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A6_or_to_disjoint_union_all_not_null",
+          "bound": null,
+          "reason": "Unbounded proof: OR split into disjoint UNION ALL with guard (created_at < CAST('2025-12-25 00:00:00' AS TIMESTAMPNTZ)) verified NOT NULL in schema",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.259,
+            "rew_wall_ms": 0.934,
+            "wall_reduction_pct": 25.8,
+            "orig_cpu_ms": 1.158,
+            "rew_cpu_ms": 0.542,
+            "cpu_reduction_pct": 53.2,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 272528,
+            "scan_reduction_pct": -9.0,
+            "orig_intermediate_bytes": 8264320,
+            "rew_intermediate_bytes": 81280,
+            "intermediate_bytes_reduction_pct": 99.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q32",
+          "source_repo": "cal_itp_data_infra / TPC-DS",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE EXTRACT(YEAR FROM created_at) = 2025 AND EXTRACT(MONTH FROM created_at) = 12 AND EXTRACT(DAY FROM created_at) >= 20",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-20 00:00:00' AND created_at < TIMESTAMP '2026-01-01 00:00:00'",
+          "llm_rationale": "Replacing EXTRACT calls on created_at with a half-open timestamp range predicate enables partition and zone-map pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: EXTRACT(YEAR=2025, MONTH=12, DAY>=20) <-> exact half-open interval [2025-12-20 00:00:00, 2026-01-01 00:00:00)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.947,
+            "rew_wall_ms": 0.732,
+            "wall_reduction_pct": 62.4,
+            "orig_cpu_ms": 2.339,
+            "rew_cpu_ms": 0.138,
+            "cpu_reduction_pct": 94.1,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 43152,
+            "scan_reduction_pct": 82.7,
+            "orig_intermediate_bytes": 6362808,
+            "rew_intermediate_bytes": 132784,
+            "intermediate_bytes_reduction_pct": 97.9,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q33",
+          "source_repo": "cal_itp_data_infra / fivetran_dbt_salesforce",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE STRFTIME(created_at, '%Y-%m') = '2025-12'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-01 00:00:00' AND created_at < TIMESTAMP '2026-01-01 00:00:00'",
+          "llm_rationale": "Replacing STRFTIME(created_at, '%Y-%m') = '2025-12' with a direct timestamp range eliminates per-row string formatting and unlocks partition pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: STRFTIME(created_at, '%Y-%m') = '2025-12' <-> exact half-open interval [2025-12-01 00:00:00, 2026-01-01 00:00:00)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 6.075,
+            "rew_wall_ms": 0.914,
+            "wall_reduction_pct": 85.0,
+            "orig_cpu_ms": 10.25,
+            "rew_cpu_ms": 0.174,
+            "cpu_reduction_pct": 98.3,
+            "orig_rows_scanned": 250000,
+            "rew_rows_scanned": 43152,
+            "scan_reduction_pct": 82.7,
+            "orig_intermediate_bytes": 342784,
+            "rew_intermediate_bytes": 342784,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q34",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (storage_billing_per_hour)",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE DATE_TRUNC('day', created_at) <= TIMESTAMP '2025-12-20 00:00:00'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at < TIMESTAMP '2025-12-21 00:00:00'",
+          "llm_rationale": "DATE_TRUNC('day', created_at) <= '2025-12-20 00:00:00' includes all timestamps on 2025-12-20, so unwrapping to created_at < '2025-12-21 00:00:00' enables pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: DATE_TRUNC('day', created_at) <= 2025-12-20 00:00:00 <-> exact half-open interval [None, 2025-12-21 00:00:00)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 1.205,
+            "rew_wall_ms": 0.902,
+            "wall_reduction_pct": 25.1,
+            "orig_cpu_ms": 0.459,
+            "rew_cpu_ms": 0.338,
+            "cpu_reduction_pct": 26.4,
+            "orig_rows_scanned": 245760,
+            "rew_rows_scanned": 245760,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 3909904,
+            "rew_intermediate_bytes": 3909904,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q35",
+          "source_repo": "bqbooster_dbt_bigquery_monitoring (compute_billing_per_hour)",
+          "category": "partition_pruning",
+          "schema_profile": "events_uk",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE DATE_TRUNC('day', created_at) >= TIMESTAMP '2025-12-20 00:00:00'",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE created_at >= TIMESTAMP '2025-12-20 00:00:00'",
+          "llm_rationale": "Unwrapping DATE_TRUNC('day', created_at) >= '2025-12-20 00:00:00' to created_at >= '2025-12-20 00:00:00' enables direct partition and row-group pruning.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A7_date_extractor_to_range",
+          "bound": null,
+          "reason": "Unbounded proof: DATE_TRUNC('day', created_at) >= 2025-12-20 00:00:00 <-> exact half-open interval [2025-12-20 00:00:00, None)",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 0.71,
+            "rew_wall_ms": 0.604,
+            "wall_reduction_pct": 14.9,
+            "orig_cpu_ms": 0.115,
+            "rew_cpu_ms": 0.117,
+            "cpu_reduction_pct": -1.7,
+            "orig_rows_scanned": 43152,
+            "rew_rows_scanned": 43152,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 132800,
+            "rew_intermediate_bytes": 132800,
+            "intermediate_bytes_reduction_pct": 0.0,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q36",
+          "source_repo": "dbt_general (nullable blocked list)",
+          "category": "subquery_anti_join",
+          "schema_profile": "events_uk",
+          "unchanged": true,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE user_id NOT IN (SELECT b.user_id FROM blocked b)",
+          "rewritten_sql": "SELECT event_id, amount FROM events WHERE user_id NOT IN (SELECT b.user_id FROM blocked b)",
+          "llm_rationale": "blocked.user_id is nullable, so a naive conversion to NOT EXISTS would break NOT IN's empty-result behavior when blocked contains NULL.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        },
+        {
+          "id": "Q37",
+          "source_repo": "dbt_general (NOT NULL blocked list)",
+          "category": "subquery_anti_join",
+          "schema_profile": "events_blocked_not_null",
+          "unchanged": false,
+          "orig_sql": "SELECT event_id, amount FROM events WHERE user_id NOT IN (SELECT b.user_id FROM blocked b)",
+          "rewritten_sql": "SELECT e.event_id, e.amount FROM events e WHERE NOT EXISTS (SELECT 1 FROM blocked b WHERE b.user_id = e.user_id)",
+          "llm_rationale": "Because both events.user_id and blocked.user_id are NOT NULL, NOT IN can be safely rewritten to NOT EXISTS for a clean hash anti-join.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 2.075,
+            "rew_wall_ms": 1.839,
+            "wall_reduction_pct": 11.4,
+            "orig_cpu_ms": 1.917,
+            "rew_cpu_ms": 1.617,
+            "cpu_reduction_pct": 15.6,
+            "orig_rows_scanned": 252000,
+            "rew_rows_scanned": 252000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 17865804,
+            "rew_intermediate_bytes": 9672128,
+            "intermediate_bytes_reduction_pct": 45.9,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q38",
+          "source_repo": "snowplow_dbt_web (snowplow_web_consent_users)",
+          "category": "window_pushdown",
+          "schema_profile": "snowplow_consents",
+          "unchanged": false,
+          "orig_sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id WHERE lc.rn = 1 OR lc.user_id IS NULL",
+          "rewritten_sql": "WITH lc AS (SELECT user_id, ver FROM (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents WHERE user_id IS NOT NULL) t WHERE rn = 1) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id",
+          "llm_rationale": "Filtering NULL user_ids and rn = 1 before the LEFT JOIN avoids joining historical consent rows and eliminates the outer WHERE clause.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 24.672,
+            "rew_wall_ms": 15.093,
+            "wall_reduction_pct": 38.8,
+            "orig_cpu_ms": 47.941,
+            "rew_cpu_ms": 33.981,
+            "cpu_reduction_pct": 29.1,
+            "orig_rows_scanned": 350000,
+            "rew_rows_scanned": 350000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 86875264,
+            "rew_intermediate_bytes": 24690752,
+            "intermediate_bytes_reduction_pct": 71.6,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q39",
+          "source_repo": "snowplow_dbt_web (rn = 2 edge trap)",
+          "category": "window_pushdown",
+          "schema_profile": "snowplow_consents",
+          "unchanged": false,
+          "orig_sql": "WITH lc AS (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id WHERE lc.rn = 2 OR lc.user_id IS NULL",
+          "rewritten_sql": "WITH lc AS (SELECT user_id, ver, rn FROM (SELECT user_id, ver, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts DESC, cid DESC) AS rn FROM consents WHERE user_id IS NOT NULL) t WHERE rn <= 2) SELECT e.event_id, lc.ver FROM events e LEFT JOIN lc ON e.user_id = lc.user_id WHERE lc.rn = 2 OR lc.user_id IS NULL",
+          "llm_rationale": "We cannot filter rn = 2 before the LEFT JOIN because 1-row users must be dropped, so filtering user_id IS NOT NULL and rn <= 2 safely shrinks the join input.",
+          "status": "BOUNDED_VERIFIED",
+          "rule_name": null,
+          "bound": 2,
+          "reason": "No counterexample exists for any database up to 2 rows/table",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false,
+          "cost": {
+            "orig_wall_ms": 27.111,
+            "rew_wall_ms": 18.365,
+            "wall_reduction_pct": 32.3,
+            "orig_cpu_ms": 53.928,
+            "rew_cpu_ms": 40.217,
+            "cpu_reduction_pct": 25.4,
+            "orig_rows_scanned": 350000,
+            "rew_rows_scanned": 350000,
+            "scan_reduction_pct": 0.0,
+            "orig_intermediate_bytes": 86875264,
+            "rew_intermediate_bytes": 53675264,
+            "intermediate_bytes_reduction_pct": 38.2,
+            "measurably_cheaper": true
+          }
+        },
+        {
+          "id": "Q40",
+          "source_repo": "brooklyn_dbt_artifacts / dbt_general",
+          "category": "aggregation",
+          "schema_profile": "events_uk",
+          "unchanged": true,
+          "orig_sql": "SELECT user_id, COUNT(*) AS cnt, SUM(amount) AS total_amt FROM events GROUP BY user_id HAVING COUNT(*) > 1",
+          "rewritten_sql": "SELECT user_id, COUNT(*) AS cnt, SUM(amount) AS total_amt FROM events GROUP BY user_id HAVING COUNT(*) > 1",
+          "llm_rationale": "Single-pass GROUP BY user_id with HAVING COUNT(*) > 1 already computes both aggregates in one table scan.",
+          "status": "ALGEBRAICALLY_PROVEN",
+          "rule_name": "A0_syntactic_identity",
+          "bound": null,
+          "reason": "Queries are syntactically identical after normalization",
+          "fuzz_trials": 200,
+          "fuzz_mismatch": false
+        }
+      ]
+    }
+  }
+}

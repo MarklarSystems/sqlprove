@@ -1,0 +1,830 @@
+{
+  "dbt_24_repos_totals": {
+    "files_scanned": 2455,
+    "schema_yml_constrained_models": 851,
+    "files_parsed": 2060,
+    "parse_failed": 395,
+    "files_with_candidates": 383,
+    "candidates_proposed": 780,
+    "UNSUPPORTED": 500,
+    "COUNTEREXAMPLE_FOUND": 247,
+    "ALGEBRAICALLY_PROVEN": 28,
+    "files_with_proven_rewrite": 29,
+    "BOUNDED_VERIFIED": 5
+  },
+  "dbt_repos_with_proven_rewrites_count": 9,
+  "dbt_repos_with_proven_rewrites": [
+    "cal_itp_data_infra",
+    "fivetran_dbt_hubspot",
+    "fivetran_dbt_netsuite",
+    "fivetran_dbt_quickbooks",
+    "fivetran_dbt_salesforce",
+    "fivetran_dbt_shopify",
+    "fivetran_dbt_zendesk",
+    "snowplow_dbt_unified",
+    "snowplow_dbt_web"
+  ],
+  "dbt_proven_by_rule": {
+    "unwrap_not_coalesce_null_safe": 20,
+    "collapse_repeated_cte_union_all": 6,
+    "unwrap_coalesce_neq_sentinel": 3,
+    "drop_redundant_distinct_on_unique_key": 2,
+    "split_or_to_disjoint_union_all_null_safe": 1,
+    "unwrap_coalesce_bool_true": 1
+  },
+  "tpcds_99_totals": {
+    "files_scanned": 99,
+    "schema_yml_constrained_models": 0,
+    "files_parsed": 99,
+    "files_with_candidates": 72,
+    "candidates_proposed": 266,
+    "UNSUPPORTED": 266
+  },
+  "repos": {
+    "bqbooster_dbt_bigquery_monitoring": {
+      "category": "warehouse_ops",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 129,
+        "schema_yml_constrained_models": 0,
+        "files_parsed": 119,
+        "parse_failed": 10,
+        "files_with_candidates": 1,
+        "candidates_proposed": 12,
+        "UNSUPPORTED": 12
+      }
+    },
+    "brooklyn_dbt_artifacts": {
+      "category": "warehouse_ops",
+      "dialect_hint": "snowflake",
+      "counts": {
+        "files_scanned": 47,
+        "schema_yml_constrained_models": 12,
+        "parse_failed": 2,
+        "files_parsed": 45,
+        "files_with_candidates": 1,
+        "candidates_proposed": 2,
+        "UNSUPPORTED": 1,
+        "COUNTEREXAMPLE_FOUND": 1
+      }
+    },
+    "cal_itp_data_infra": {
+      "category": "enterprise_prod",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 629,
+        "schema_yml_constrained_models": 187,
+        "files_parsed": 609,
+        "files_with_candidates": 69,
+        "candidates_proposed": 107,
+        "COUNTEREXAMPLE_FOUND": 38,
+        "UNSUPPORTED": 67,
+        "parse_failed": 20,
+        "ALGEBRAICALLY_PROVEN": 2,
+        "files_with_proven_rewrite": 2
+      }
+    },
+    "dagster_open_platform": {
+      "category": "enterprise_prod",
+      "dialect_hint": "snowflake",
+      "counts": {
+        "files_scanned": 2,
+        "schema_yml_constrained_models": 0,
+        "files_parsed": 2
+      }
+    },
+    "elementary_dbt_data_reliability": {
+      "category": "warehouse_ops",
+      "dialect_hint": "snowflake",
+      "counts": {
+        "files_scanned": 30,
+        "schema_yml_constrained_models": 0,
+        "files_parsed": 18,
+        "parse_failed": 12
+      }
+    },
+    "fivetran_dbt_ad_reporting": {
+      "category": "fivetran_saas",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 20,
+        "schema_yml_constrained_models": 9,
+        "parse_failed": 10,
+        "files_parsed": 10
+      }
+    },
+    "fivetran_dbt_github": {
+      "category": "fivetran_saas",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 47,
+        "schema_yml_constrained_models": 22,
+        "files_parsed": 42,
+        "files_with_candidates": 1,
+        "candidates_proposed": 1,
+        "UNSUPPORTED": 1,
+        "parse_failed": 5
+      }
+    },
+    "fivetran_dbt_hubspot": {
+      "category": "fivetran_saas",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 205,
+        "schema_yml_constrained_models": 107,
+        "files_parsed": 149,
+        "files_with_candidates": 6,
+        "candidates_proposed": 12,
+        "COUNTEREXAMPLE_FOUND": 3,
+        "ALGEBRAICALLY_PROVEN": 3,
+        "files_with_proven_rewrite": 3,
+        "parse_failed": 56,
+        "UNSUPPORTED": 6
+      }
+    },
+    "fivetran_dbt_jira": {
+      "category": "fivetran_saas",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 63,
+        "schema_yml_constrained_models": 37,
+        "files_parsed": 50,
+        "parse_failed": 13,
+        "files_with_candidates": 3,
+        "candidates_proposed": 5,
+        "UNSUPPORTED": 5
+      }
+    },
+    "fivetran_dbt_netsuite": {
+      "category": "fivetran_saas",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 108,
+        "schema_yml_constrained_models": 51,
+        "files_parsed": 92,
+        "parse_failed": 16,
+        "files_with_candidates": 25,
+        "candidates_proposed": 48,
+        "COUNTEREXAMPLE_FOUND": 5,
+        "BOUNDED_VERIFIED": 5,
+        "files_with_proven_rewrite": 5,
+        "UNSUPPORTED": 38
+      }
+    },
+    "fivetran_dbt_quickbooks": {
+      "category": "fivetran_saas",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 148,
+        "schema_yml_constrained_models": 61,
+        "files_parsed": 136,
+        "files_with_candidates": 36,
+        "candidates_proposed": 65,
+        "ALGEBRAICALLY_PROVEN": 5,
+        "files_with_proven_rewrite": 5,
+        "parse_failed": 12,
+        "COUNTEREXAMPLE_FOUND": 2,
+        "UNSUPPORTED": 58
+      }
+    },
+    "fivetran_dbt_salesforce": {
+      "category": "fivetran_saas",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 28,
+        "schema_yml_constrained_models": 25,
+        "parse_failed": 5,
+        "files_parsed": 23,
+        "files_with_candidates": 12,
+        "candidates_proposed": 24,
+        "UNSUPPORTED": 23,
+        "ALGEBRAICALLY_PROVEN": 1,
+        "files_with_proven_rewrite": 1
+      }
+    },
+    "fivetran_dbt_shopify": {
+      "category": "fivetran_saas",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 264,
+        "schema_yml_constrained_models": 120,
+        "files_parsed": 234,
+        "files_with_candidates": 20,
+        "candidates_proposed": 44,
+        "ALGEBRAICALLY_PROVEN": 10,
+        "files_with_proven_rewrite": 8,
+        "parse_failed": 30,
+        "COUNTEREXAMPLE_FOUND": 7,
+        "UNSUPPORTED": 27
+      }
+    },
+    "fivetran_dbt_stripe": {
+      "category": "fivetran_saas",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 71,
+        "schema_yml_constrained_models": 35,
+        "files_parsed": 59,
+        "parse_failed": 12,
+        "files_with_candidates": 1,
+        "candidates_proposed": 1,
+        "COUNTEREXAMPLE_FOUND": 1
+      }
+    },
+    "fivetran_dbt_zendesk": {
+      "category": "fivetran_saas",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 100,
+        "schema_yml_constrained_models": 30,
+        "files_parsed": 71,
+        "parse_failed": 29,
+        "files_with_candidates": 11,
+        "candidates_proposed": 27,
+        "UNSUPPORTED": 21,
+        "ALGEBRAICALLY_PROVEN": 5,
+        "files_with_proven_rewrite": 3,
+        "COUNTEREXAMPLE_FOUND": 1
+      }
+    },
+    "jaffle-shop": {
+      "category": "reference",
+      "dialect_hint": "duckdb",
+      "counts": {
+        "files_scanned": 13,
+        "schema_yml_constrained_models": 9,
+        "files_parsed": 13
+      }
+    },
+    "jaffle-shop-classic": {
+      "category": "reference",
+      "dialect_hint": "duckdb",
+      "counts": {
+        "files_scanned": 5,
+        "schema_yml_constrained_models": 5,
+        "files_parsed": 4,
+        "parse_failed": 1
+      }
+    },
+    "mozilla_mozdbt": {
+      "category": "enterprise_prod",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 2,
+        "schema_yml_constrained_models": 0,
+        "files_parsed": 2
+      }
+    },
+    "select_dbt_snowflake_monitoring": {
+      "category": "warehouse_ops",
+      "dialect_hint": "snowflake",
+      "counts": {
+        "files_scanned": 25,
+        "schema_yml_constrained_models": 1,
+        "files_parsed": 24,
+        "parse_failed": 1
+      }
+    },
+    "snowplow_dbt_ecommerce": {
+      "category": "event_analytics",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 20,
+        "schema_yml_constrained_models": 14,
+        "files_parsed": 8,
+        "parse_failed": 12
+      }
+    },
+    "snowplow_dbt_unified": {
+      "category": "event_analytics",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 46,
+        "schema_yml_constrained_models": 30,
+        "files_parsed": 22,
+        "parse_failed": 24,
+        "files_with_candidates": 3,
+        "candidates_proposed": 3,
+        "ALGEBRAICALLY_PROVEN": 1,
+        "files_with_proven_rewrite": 1,
+        "UNSUPPORTED": 2
+      }
+    },
+    "snowplow_dbt_web": {
+      "category": "event_analytics",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 55,
+        "schema_yml_constrained_models": 26,
+        "files_parsed": 30,
+        "files_with_candidates": 7,
+        "candidates_proposed": 7,
+        "UNSUPPORTED": 6,
+        "parse_failed": 25,
+        "ALGEBRAICALLY_PROVEN": 1,
+        "files_with_proven_rewrite": 1
+      }
+    },
+    "tpcds_duckdb_queries": {
+      "category": "tpcds_benchmark",
+      "dialect_hint": "duckdb",
+      "counts": {
+        "files_scanned": 99,
+        "schema_yml_constrained_models": 0,
+        "files_parsed": 99,
+        "files_with_candidates": 72,
+        "candidates_proposed": 266,
+        "UNSUPPORTED": 266
+      }
+    },
+    "tuva_core": {
+      "category": "enterprise_prod",
+      "dialect_hint": "snowflake",
+      "counts": {
+        "files_scanned": 337,
+        "schema_yml_constrained_models": 51,
+        "files_parsed": 278,
+        "files_with_candidates": 178,
+        "candidates_proposed": 411,
+        "UNSUPPORTED": 225,
+        "COUNTEREXAMPLE_FOUND": 186,
+        "parse_failed": 59
+      }
+    },
+    "velir_dbt_ga4": {
+      "category": "event_analytics",
+      "dialect_hint": "bigquery",
+      "counts": {
+        "files_scanned": 61,
+        "schema_yml_constrained_models": 19,
+        "parse_failed": 41,
+        "files_parsed": 20,
+        "files_with_candidates": 9,
+        "candidates_proposed": 11,
+        "UNSUPPORTED": 8,
+        "COUNTEREXAMPLE_FOUND": 3
+      }
+    }
+  },
+  "proven_rewrites_by_repo": {
+    "cal_itp_data_infra": [
+      {
+        "file": "cal_itp_data_infra/warehouse/models/mart/gtfs/fct_daily_rt_service_summary.sql",
+        "dialect": "bigquery",
+        "rule": "cte[rt_route_summary]:split_or_to_disjoint_union_all_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A6_or_to_disjoint_union_all",
+        "reason": "Unbounded proof: OR split into disjoint UNION ALL with exact 3-valued NULL guard (n_vp_trips <= 0 OR n_vp_trips IS NULL)"
+      },
+      {
+        "file": "cal_itp_data_infra/warehouse/models/mart/gtfs_quality/idx_monthly_reports_site.sql",
+        "dialect": "bigquery",
+        "rule": "cte[check_rt]:unwrap_coalesce_neq_sentinel",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: COALESCE(gtfs_dataset_type, 'schedule') <> 'schedule' <-> gtfs_dataset_type <> 'schedule' (3-valued NULL exact)"
+      }
+    ],
+    "fivetran_dbt_hubspot": [
+      {
+        "file": "fivetran_dbt_hubspot/models/intermediate/int_hubspot__owners_enhanced.sql",
+        "dialect": "bigquery",
+        "rule": "cte[owner_teams]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_hubspot/models/sales/hubspot__company_lists.sql",
+        "dialect": "bigquery",
+        "rule": "cte[company_list_member]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(is_company_list_member_deleted, FALSE) <-> (is_company_list_member_deleted = FALSE OR is_company_list_member_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_hubspot/models/sales/intermediate/int_hubspot__engagement_metrics__by_company_list.sql",
+        "dialect": "bigquery",
+        "rule": "cte[company_list_member]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(is_company_list_member_deleted, FALSE) <-> (is_company_list_member_deleted = FALSE OR is_company_list_member_deleted IS NULL)"
+      }
+    ],
+    "fivetran_dbt_netsuite": [
+      {
+        "file": "fivetran_dbt_netsuite/models/netsuite/staging/stg_netsuite__accounting_books.sql",
+        "dialect": "bigquery",
+        "rule": "unwrap_not_coalesce_null_safe",
+        "status": "BOUNDED_VERIFIED",
+        "algebra_rule": null,
+        "reason": "No counterexample exists for any database up to 2 rows/table"
+      },
+      {
+        "file": "fivetran_dbt_netsuite/models/netsuite/staging/stg_netsuite__currencies.sql",
+        "dialect": "bigquery",
+        "rule": "unwrap_not_coalesce_null_safe",
+        "status": "BOUNDED_VERIFIED",
+        "algebra_rule": null,
+        "reason": "No counterexample exists for any database up to 2 rows/table"
+      },
+      {
+        "file": "fivetran_dbt_netsuite/models/netsuite/staging/stg_netsuite__expense_accounts.sql",
+        "dialect": "bigquery",
+        "rule": "unwrap_not_coalesce_null_safe",
+        "status": "BOUNDED_VERIFIED",
+        "algebra_rule": null,
+        "reason": "No counterexample exists for any database up to 2 rows/table"
+      },
+      {
+        "file": "fivetran_dbt_netsuite/models/netsuite/staging/stg_netsuite__income_accounts.sql",
+        "dialect": "bigquery",
+        "rule": "unwrap_not_coalesce_null_safe",
+        "status": "BOUNDED_VERIFIED",
+        "algebra_rule": null,
+        "reason": "No counterexample exists for any database up to 2 rows/table"
+      },
+      {
+        "file": "fivetran_dbt_netsuite/models/netsuite/staging/stg_netsuite__vendor_types.sql",
+        "dialect": "bigquery",
+        "rule": "unwrap_not_coalesce_null_safe",
+        "status": "BOUNDED_VERIFIED",
+        "algebra_rule": null,
+        "reason": "No counterexample exists for any database up to 2 rows/table"
+      }
+    ],
+    "fivetran_dbt_quickbooks": [
+      {
+        "file": "fivetran_dbt_quickbooks/models/double_entry_transactions/int_quickbooks__bill_double_entry.sql",
+        "dialect": "bigquery",
+        "rule": "cte[final]:collapse_repeated_cte_union_all",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A8_repeated_source_union_all_cross_join",
+        "reason": "Unbounded proof: 2x UNION ALL over 'bill_join' is bag-equivalent to single scan CROSS JOIN 2-row VALUES"
+      },
+      {
+        "file": "fivetran_dbt_quickbooks/models/double_entry_transactions/int_quickbooks__purchase_double_entry.sql",
+        "dialect": "bigquery",
+        "rule": "cte[final]:collapse_repeated_cte_union_all",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A8_repeated_source_union_all_cross_join",
+        "reason": "Unbounded proof: 2x UNION ALL over 'purchase_join' is bag-equivalent to single scan CROSS JOIN 2-row VALUES"
+      },
+      {
+        "file": "fivetran_dbt_quickbooks/models/double_entry_transactions/int_quickbooks__refund_receipt_double_entry.sql",
+        "dialect": "bigquery",
+        "rule": "cte[final]:collapse_repeated_cte_union_all",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A8_repeated_source_union_all_cross_join",
+        "reason": "Unbounded proof: 2x UNION ALL over 'refund_receipt_join' is bag-equivalent to single scan CROSS JOIN 2-row VALUES"
+      },
+      {
+        "file": "fivetran_dbt_quickbooks/models/double_entry_transactions/int_quickbooks__sales_receipt_double_entry.sql",
+        "dialect": "bigquery",
+        "rule": "cte[final]:collapse_repeated_cte_union_all",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A8_repeated_source_union_all_cross_join",
+        "reason": "Unbounded proof: 2x UNION ALL over 'sales_receipt_join' is bag-equivalent to single scan CROSS JOIN 2-row VALUES"
+      },
+      {
+        "file": "fivetran_dbt_quickbooks/models/double_entry_transactions/int_quickbooks__vendor_credit_double_entry.sql",
+        "dialect": "bigquery",
+        "rule": "cte[final]:collapse_repeated_cte_union_all",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A8_repeated_source_union_all_cross_join",
+        "reason": "Unbounded proof: 2x UNION ALL over 'vendor_credit_join' is bag-equivalent to single scan CROSS JOIN 2-row VALUES"
+      }
+    ],
+    "fivetran_dbt_salesforce": [
+      {
+        "file": "fivetran_dbt_salesforce/models/salesforce/staging/stg_salesforce__record_type.sql",
+        "dialect": "bigquery",
+        "rule": "cte[final]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(_fivetran_deleted, FALSE) <-> (_fivetran_deleted = FALSE OR _fivetran_deleted IS NULL)"
+      }
+    ],
+    "fivetran_dbt_shopify": [
+      {
+        "file": "fivetran_dbt_shopify/models/graphql/intermediate/base/int_shopify_gql__customer.sql",
+        "dialect": "bigquery",
+        "rule": "cte[customer_default_address]:unwrap_coalesce_bool_true",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: COALESCE(bool_col, FALSE) <-> bool_col = TRUE (3-valued NULL exact)"
+      },
+      {
+        "file": "fivetran_dbt_shopify/models/graphql/intermediate/int_shopify_gql__daily_abandoned_checkouts.sql",
+        "dialect": "bigquery",
+        "rule": "cte[abandoned_checkout]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_shopify/models/graphql/intermediate/int_shopify_gql__daily_orders.sql",
+        "dialect": "bigquery",
+        "rule": "cte[orders]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_shopify/models/graphql/intermediate/int_shopify_gql__discounts_abandoned_checkouts.sql",
+        "dialect": "bigquery",
+        "rule": "cte[abandoned_checkout]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_shopify/models/graphql/intermediate/int_shopify_gql__discounts_abandoned_checkouts.sql",
+        "dialect": "bigquery",
+        "rule": "cte[join_abandoned_checkout_discount_code]:unwrap_coalesce_neq_sentinel",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: COALESCE(discount_application.value_type, '') <> '' <-> discount_application.value_type <> '' (3-valued NULL exact)"
+      },
+      {
+        "file": "fivetran_dbt_shopify/models/rest/intermediate/int_shopify__daily_abandoned_checkouts.sql",
+        "dialect": "bigquery",
+        "rule": "cte[abandoned_checkout]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_shopify/models/rest/intermediate/int_shopify__daily_orders.sql",
+        "dialect": "bigquery",
+        "rule": "cte[orders]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_shopify/models/rest/intermediate/int_shopify__discounts__abandoned_checkouts.sql",
+        "dialect": "bigquery",
+        "rule": "cte[abandoned_checkout]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_shopify/models/rest/intermediate/int_shopify__discounts__abandoned_checkouts.sql",
+        "dialect": "bigquery",
+        "rule": "cte[abandoned_checkout_discount_code]:unwrap_coalesce_neq_sentinel",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: COALESCE(type, '') <> '' <-> type <> '' (3-valued NULL exact)"
+      },
+      {
+        "file": "fivetran_dbt_shopify/models/rest/intermediate/int_shopify__products_with_aggregates.sql",
+        "dialect": "bigquery",
+        "rule": "cte[collection]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(is_deleted, FALSE) <-> (is_deleted = FALSE OR is_deleted IS NULL)"
+      }
+    ],
+    "fivetran_dbt_zendesk": [
+      {
+        "file": "fivetran_dbt_zendesk/models/intermediate/int_zendesk__schedule_holiday.sql",
+        "dialect": "bigquery",
+        "rule": "cte[split_holidays]:collapse_repeated_cte_union_all",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A8_repeated_source_union_all_cross_join",
+        "reason": "Unbounded proof: 2x UNION ALL over 'split_multiweek_holidays' is bag-equivalent to single scan CROSS JOIN 2-row VALUES"
+      },
+      {
+        "file": "fivetran_dbt_zendesk/models/unstructured/intermediate/int_zendesk__ticket_comment_document.sql",
+        "dialect": "bigquery",
+        "rule": "cte[comment_details]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(ticket_comments._fivetran_deleted, FALSE) <-> (ticket_comments._fivetran_deleted = FALSE OR ticket_comments._fivetran_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_zendesk/models/unstructured/intermediate/int_zendesk__ticket_comment_document.sql",
+        "dialect": "bigquery",
+        "rule": "cte[comment_details]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(users._fivetran_deleted, FALSE) <-> (users._fivetran_deleted = FALSE OR users._fivetran_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_zendesk/models/unstructured/intermediate/int_zendesk__ticket_document.sql",
+        "dialect": "bigquery",
+        "rule": "cte[ticket_details]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(tickets._fivetran_deleted, FALSE) <-> (tickets._fivetran_deleted = FALSE OR tickets._fivetran_deleted IS NULL)"
+      },
+      {
+        "file": "fivetran_dbt_zendesk/models/unstructured/intermediate/int_zendesk__ticket_document.sql",
+        "dialect": "bigquery",
+        "rule": "cte[ticket_details]:unwrap_not_coalesce_null_safe",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A5_coalesce_where_unwrap",
+        "reason": "Unbounded proof: NOT COALESCE(users._fivetran_deleted, FALSE) <-> (users._fivetran_deleted = FALSE OR users._fivetran_deleted IS NULL)"
+      }
+    ],
+    "snowplow_dbt_unified": [
+      {
+        "file": "snowplow_dbt_unified/models/optional_modules/consent/snowplow_unified_consent_cmp_stats.sql",
+        "dialect": "bigquery",
+        "rule": "cte[cmp_events]:drop_redundant_distinct_on_unique_key",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A3b_redundant_distinct_on_non_null_unique_key",
+        "reason": "Unbounded proof: projection covers NOT NULL UNIQUE/PK events(event_id), so DISTINCT is redundant"
+      }
+    ],
+    "snowplow_dbt_web": [
+      {
+        "file": "snowplow_dbt_web/models/optional_modules/consent/snowplow_web_consent_cmp_stats.sql",
+        "dialect": "bigquery",
+        "rule": "cte[cmp_events]:drop_redundant_distinct_on_unique_key",
+        "status": "ALGEBRAICALLY_PROVEN",
+        "algebra_rule": "A3b_redundant_distinct_on_non_null_unique_key",
+        "reason": "Unbounded proof: projection covers NOT NULL UNIQUE/PK events(event_id), so DISTINCT is redundant"
+      }
+    ]
+  },
+  "unsafe_candidates_rejected_by_z3_samples": [
+    {
+      "repo": "brooklyn_dbt_artifacts",
+      "file": "brooklyn_dbt_artifacts/models/dim_dbt__lineage_edges.sql",
+      "rule": "cte[distinct_edges]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__distinct_download_configs.sql",
+      "rule": "cte[int_gtfs_rt__distinct_download_configs]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__vehicle_positions_trip_stop_day_map_grouping.sql",
+      "rule": "cte[vp_trips]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__rt_https.sql",
+      "rule": "cte[rt_daily_url_index]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__outcome_validator_versions.sql",
+      "rule": "cte[int_gtfs_quality__outcome_validator_versions]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__schedule_validation_severities.sql",
+      "rule": "cte[int_gtfs_quality__schedule_validation_severities]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/ntd_validation/int_ntd_rr20_service_1alldata.sql",
+      "rule": "cte[all_this_year]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/ntd_validation/int_ntd_rr20_service_1alldata.sql",
+      "rule": "cte[all_last_year]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__authorisations_deduped.sql",
+      "rule": "cte[settlement_rrns]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__cleaned_micropayment_device_transactions.sql",
+      "rule": "cte[deduped_micropayment_device_transaction_ids]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__customers.sql",
+      "rule": "cte[select_first_rank]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__customers_vaults_to_aggregations.sql",
+      "rule": "cte[int_payments__customers_vaults_to_aggregations]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__micropayments_adjustments_refunds_joined.sql",
+      "rule": "cte[valid_micropayment_ids]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__refunds_deduped.sql",
+      "rule": "cte[distinct_aggregations_by_refund_id]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__regional_agencies_first_tap_by_aggregation.sql",
+      "rule": "cte[device_mapped_participants]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/mart/gtfs/dim_stop_arrivals.sql",
+      "rule": "cte[dim_trips]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/mart/gtfs/dim_stop_arrivals.sql",
+      "rule": "cte[dim_routes]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/mart/gtfs/fct_daily_rt_service_summary.sql",
+      "rule": "cte[rt_route_summary]:split_or_to_disjoint_union_all_not_null",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/mart/gtfs/fct_scheduled_trips.sql",
+      "rule": "cte[derived_shapes_with_feed]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/mart/gtfs/fct_vehicle_positions_trip_metrics.sql",
+      "rule": "cte[trips]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/mart/gtfs_quality/fct_daily_service_alerts_message_age_summary.sql",
+      "rule": "cte[service_alerts_ages]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/mart/gtfs_quality/fct_daily_trip_updates_message_age_summary.sql",
+      "rule": "cte[distinct_headers]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/mart/gtfs_quality/fct_daily_vehicle_positions_latency_statistics.sql",
+      "rule": "cte[distinct_headers]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/mart/gtfs_quality/fct_implemented_checks.sql",
+      "rule": "cte[existing_checks]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    },
+    {
+      "repo": "cal_itp_data_infra",
+      "file": "cal_itp_data_infra/warehouse/models/mart/gtfs_quality/idx_monthly_reports_site.sql",
+      "rule": "cte[make_distinct]:drop_redundant_distinct_on_unique_key",
+      "duckdb_confirmed": null,
+      "reason": "Found concrete database where queries return different multisets"
+    }
+  ]
+}

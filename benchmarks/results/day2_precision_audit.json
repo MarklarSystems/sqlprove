@@ -1,0 +1,664 @@
+{
+  "counts": {
+    "cross_model_dead_left_join": 139,
+    "repeated_import_cte_scan": 106,
+    "repeated_nontrivial_cte_ref": 98,
+    "cte_where_row_number_eq_1_dedup": 62,
+    "or_across_diff_columns_in_where": 45,
+    "repeated_scan_multi_cte_or_selfjoin": 44,
+    "repeated_scan_via_union": 37,
+    "qualify_row_number_dedup": 35,
+    "other_func_on_filter_col": 27,
+    "date_time_func_on_filter_col": 14,
+    "coalesce_wrapping_column_in_where": 12,
+    "distinct_over_unique_tested_key": 5,
+    "outer_filter_on_window_partition_key": 4,
+    "repeated_scan_scalar_subquery_agg": 3
+  },
+  "repo_spread": {
+    "repeated_scan_multi_cte_or_selfjoin": [
+      "bqbooster_dbt_bigquery_monitoring",
+      "cal_itp_data_infra",
+      "fivetran_dbt_hubspot",
+      "fivetran_dbt_quickbooks",
+      "fivetran_dbt_salesforce",
+      "fivetran_dbt_shopify",
+      "select_dbt_snowflake_monitoring",
+      "snowplow_dbt_unified",
+      "snowplow_dbt_web",
+      "tuva_core",
+      "velir_dbt_ga4"
+    ],
+    "date_time_func_on_filter_col": [
+      "bqbooster_dbt_bigquery_monitoring",
+      "cal_itp_data_infra",
+      "fivetran_dbt_salesforce",
+      "fivetran_dbt_zendesk",
+      "mozilla_mozdbt"
+    ],
+    "or_across_diff_columns_in_where": [
+      "bqbooster_dbt_bigquery_monitoring",
+      "brooklyn_dbt_artifacts",
+      "cal_itp_data_infra",
+      "fivetran_dbt_jira",
+      "select_dbt_snowflake_monitoring",
+      "snowplow_dbt_unified",
+      "snowplow_dbt_web",
+      "tuva_core"
+    ],
+    "repeated_scan_via_union": [
+      "bqbooster_dbt_bigquery_monitoring",
+      "brooklyn_dbt_artifacts",
+      "cal_itp_data_infra",
+      "fivetran_dbt_quickbooks",
+      "fivetran_dbt_shopify",
+      "select_dbt_snowflake_monitoring",
+      "tuva_core"
+    ],
+    "repeated_import_cte_scan": [
+      "brooklyn_dbt_artifacts",
+      "cal_itp_data_infra",
+      "fivetran_dbt_github",
+      "fivetran_dbt_hubspot",
+      "fivetran_dbt_jira",
+      "fivetran_dbt_netsuite",
+      "fivetran_dbt_quickbooks",
+      "fivetran_dbt_salesforce",
+      "fivetran_dbt_shopify",
+      "fivetran_dbt_stripe",
+      "fivetran_dbt_zendesk",
+      "jaffle-shop-classic",
+      "select_dbt_snowflake_monitoring",
+      "tuva_core"
+    ],
+    "cte_where_row_number_eq_1_dedup": [
+      "brooklyn_dbt_artifacts",
+      "cal_itp_data_infra",
+      "fivetran_dbt_salesforce",
+      "snowplow_dbt_unified",
+      "snowplow_dbt_web",
+      "tuva_core"
+    ],
+    "repeated_nontrivial_cte_ref": [
+      "brooklyn_dbt_artifacts",
+      "cal_itp_data_infra",
+      "fivetran_dbt_jira",
+      "fivetran_dbt_quickbooks",
+      "fivetran_dbt_shopify",
+      "fivetran_dbt_stripe",
+      "mozilla_mozdbt",
+      "select_dbt_snowflake_monitoring",
+      "snowplow_dbt_unified",
+      "snowplow_dbt_web",
+      "tuva_core"
+    ],
+    "qualify_row_number_dedup": [
+      "brooklyn_dbt_artifacts",
+      "cal_itp_data_infra",
+      "select_dbt_snowflake_monitoring",
+      "velir_dbt_ga4"
+    ],
+    "coalesce_wrapping_column_in_where": [
+      "cal_itp_data_infra",
+      "fivetran_dbt_shopify",
+      "select_dbt_snowflake_monitoring"
+    ],
+    "outer_filter_on_window_partition_key": [
+      "cal_itp_data_infra",
+      "snowplow_dbt_unified",
+      "snowplow_dbt_web"
+    ],
+    "other_func_on_filter_col": [
+      "cal_itp_data_infra",
+      "elementary_dbt_data_reliability",
+      "fivetran_dbt_jira",
+      "fivetran_dbt_netsuite",
+      "fivetran_dbt_shopify",
+      "tuva_core"
+    ],
+    "repeated_scan_scalar_subquery_agg": [
+      "cal_itp_data_infra",
+      "mozilla_mozdbt",
+      "select_dbt_snowflake_monitoring"
+    ],
+    "cross_model_dead_left_join": [
+      "cal_itp_data_infra",
+      "fivetran_dbt_github",
+      "tuva_core"
+    ],
+    "distinct_over_unique_tested_key": [
+      "snowplow_dbt_unified",
+      "snowplow_dbt_web"
+    ]
+  },
+  "samples": {
+    "repeated_scan_multi_cte_or_selfjoin": [
+      {
+        "repo": "bqbooster_dbt_bigquery_monitoring",
+        "path": "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/bigquery_audit_logs_v2.sql",
+        "detail": "table ' __dbt_expr ' scanned 13x"
+      },
+      {
+        "repo": "bqbooster_dbt_bigquery_monitoring",
+        "path": "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/most_repeated_jobs.sql",
+        "detail": "table '__dbt_ref_jobs_costs_incremental' scanned 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__persistent_ids_schedule.sql",
+        "detail": "table '__dbt_expr' scanned 3x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/ntd_validation/int_ntd_rr20_financial_specific_funds.sql",
+        "detail": "table '__dbt_ref_stg_ntd_rr20_rural' scanned 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/ntd_validation/int_ntd_rr20_financial_total_exp.sql",
+        "detail": "table '__dbt_ref_stg_ntd_rr20_rural' scanned 4x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__refunds_deduped.sql",
+        "detail": "table '__dbt_ref_int_littlepay__unioned_refunds' scanned 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/gtfs_quality/fct_daily_rt_feed_validation_notices.sql",
+        "detail": "table '__dbt_ref_int_gtfs_quality__rt_validation_outcomes' scanned 2x"
+      },
+      {
+        "repo": "fivetran_dbt_hubspot",
+        "path": "fivetran_dbt_hubspot/models/intermediate/int_hubspot__owners_enhanced.sql",
+        "detail": "table '__dbt_expr' scanned 2x"
+      }
+    ],
+    "date_time_func_on_filter_col": [
+      {
+        "repo": "bqbooster_dbt_bigquery_monitoring",
+        "path": "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/intermediate/billing/compute_billing_per_hour.sql",
+        "detail": "TIMESTAMP_TRUNC(usage_start_time, HOUR) >= TIMESTAMP_SUB(__dbt_expr, __dbt_expr, DAY)"
+      },
+      {
+        "repo": "bqbooster_dbt_bigquery_monitoring",
+        "path": "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/billing/storage_billing_per_hour.sql",
+        "detail": "TIMESTAMP_TRUNC(usage_start_time, HOUR) >= TIMESTAMP_SUB(__dbt_expr, __dbt_expr, DAY)"
+      },
+      {
+        "repo": "bqbooster_dbt_bigquery_monitoring",
+        "path": "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/table/write_only_tables.sql",
+        "detail": "CAST(r.last_read_date AS TIMESTAMPTZ) < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), __dbt_expr, DAY)"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__lead_time.sql",
+        "detail": "DATEDIFF(service_date, EXTRACT(DATE FROM _feed_valid_from), DAY) BETWEEN 0 AND 7"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__naive_organization_service_dataset_full_join.sql",
+        "detail": "EXTRACT(DATE FROM ts) < CURRENT_DATE"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/gtfs/dim_schedule_feeds.sql",
+        "detail": "EXTRACT(DATE FROM ts) <= EXTRACT(DATE FROM CAST(' __dbt_expr ' AS TIMESTAMPTZ))"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/gtfs/fct_stop_time_metrics.sql",
+        "detail": "DATETIME_DIFF(actual_arrival, _extract_ts, MINUTE) > 0"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/gtfs_quality/idx_monthly_reports_site.sql",
+        "detail": "LAST_DAY(date, MONTH) = date"
+      }
+    ],
+    "or_across_diff_columns_in_where": [
+      {
+        "repo": "bqbooster_dbt_bigquery_monitoring",
+        "path": "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/table/write_only_tables.sql",
+        "detail": "r.last_read_date IS NULL OR CAST(r.last_read_date AS TIMESTAMPTZ) < TIMESTAMP_SUB(CURRENT_TIMESTAMP("
+      },
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily.sql",
+        "detail": "is_error = 1 OR is_failure = 1"
+      },
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily_detail.sql",
+        "detail": "is_error = 1 OR is_failure = 1"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__trip_updates_trip_stop_day_map_grouping.sql",
+        "detail": "NOT arrival_time IS NULL OR NOT departure_time IS NULL"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__authorisations_deduped.sql",
+        "detail": "(NOT is_dup) OR (is_dup AND has_settlement) OR (is_dup AND NOT payment_key_has_settlement AND paymen"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__device_transaction_pairs_common_fields.sql",
+        "detail": "has_mismatched_customer_id OR has_mismatched_device_id_issuer OR has_mismatched_route_id OR has_mism"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/littlepay_feed_unions/int_littlepay__unioned_authorisations.sql",
+        "detail": "NOT participant_id /* Keep all records for agencies that didn't have a competing feed v1 */ IN ('cle"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/littlepay_feed_unions/int_littlepay__unioned_customer_funding_source.sql",
+        "detail": "NOT participant_id /* Keep all records for agencies that didn't have a competing feed v1 */ IN ('cle"
+      }
+    ],
+    "repeated_scan_via_union": [
+      {
+        "repo": "bqbooster_dbt_bigquery_monitoring",
+        "path": "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/write_ingestion/write_ingestion_errors_analysis.sql",
+        "detail": "table '__dbt_ref_information_schema_streaming_timeline' scanned 2x with UNION"
+      },
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/fct_dbt__consumption_daily_detail.sql",
+        "detail": "table '__dbt_ref_stg_dbt__model_executions' scanned 2x with UNION"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/ntd_validation/int_ntd_rr20_financial_fare_revenues.sql",
+        "detail": "table '__dbt_ref_stg_ntd_rr20_rural' scanned 4x with UNION"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/ntd_validation/int_ntd_rr20_service_1alldata.sql",
+        "detail": "table '__dbt_ref_stg_ntd_rr20_rural' scanned 6x with UNION"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/ntd_validation/fct_ntd_a10_facilitiescheck.sql",
+        "detail": "table '__dbt_ref_int_ntd_a10_facilitiesdata' scanned 2x with UNION"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/ntd_validation/fct_ntd_rr20_equal_totals_check.sql",
+        "detail": "table '__dbt_ref_int_ntd_rr20_financial_total_exp' scanned 2x with UNION"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/ntd_validation/fct_ntd_rr20_funds_checks.sql",
+        "detail": "table '__dbt_ref_int_ntd_rr20_financial_specific_funds' scanned 6x with UNION"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/ntd_validation/fct_ntd_rr20_service_checks.sql",
+        "detail": "table '__dbt_ref_int_ntd_rr20_service_3ratios_wide' scanned 9x with UNION"
+      }
+    ],
+    "repeated_import_cte_scan": [
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/dim_dbt__current_models.sql",
+        "detail": "import CTE 'base' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__trip_updates_trip_stop_day_map_grouping.sql",
+        "detail": "import CTE 'stop_time_updates' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__authentication_acceptable.sql",
+        "detail": "import CTE 'gtfs_datasets' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__complete_wheelchair_accessibility_data.sql",
+        "detail": "import CTE 'dim_trips' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__contact_on_website.sql",
+        "detail": "import CTE 'organizations' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__data_license.sql",
+        "detail": "import CTE 'gtfs_datasets' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__demand_responsive_routes_match.sql",
+        "detail": "import CTE 'gtfs_service_data' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__feed_aggregator.sql",
+        "detail": "import CTE 'daily_scraped_urls' referenced 2x"
+      }
+    ],
+    "cte_where_row_number_eq_1_dedup": [
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/dim_dbt__current_models.sql",
+        "detail": "run_idx = 1"
+      },
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/dim_dbt__lineage_edges.sql",
+        "detail": "run_rank = 1"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__authorisations_deduped.sql",
+        "detail": "payments_key_appearance_num = 1"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__matched_device_transactions.sql",
+        "detail": "tap_on.row_num = 1"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/staging/payments/enghouse/stg_enghouse__pay_windows.sql",
+        "detail": "row_num = 1"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/staging/payments/enghouse/stg_enghouse__taps.sql",
+        "detail": "row_num = 1"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/staging/payments/enghouse/stg_enghouse__ticket_results.sql",
+        "detail": "row_num = 1"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/staging/payments/enghouse/stg_enghouse__transactions.sql",
+        "detail": "row_num = 1"
+      }
+    ],
+    "repeated_nontrivial_cte_ref": [
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/fct_dbt__dag_bottlenecks_detail.sql",
+        "detail": "CTE 'model_executions' referenced 2x"
+      },
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/fct_dbt__model_performance.sql",
+        "detail": "CTE 'daily' referenced 3x"
+      },
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily.sql",
+        "detail": "CTE 'invocations' referenced 2x"
+      },
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily_detail.sql",
+        "detail": "CTE 'invocations' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__all_tu_in_vp.sql",
+        "detail": "CTE 'observed_trips' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__feed_listed.sql",
+        "detail": "CTE 'idx' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__lead_time.sql",
+        "detail": "CTE 'guideline_index' referenced 2x"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__modification_date_present.sql",
+        "detail": "CTE 'daily_schedule_feed_has_modification_date' referenced 2x"
+      }
+    ],
+    "qualify_row_number_dedup": [
+      {
+        "repo": "brooklyn_dbt_artifacts",
+        "path": "brooklyn_dbt_artifacts/models/fct_dbt__dag_bottlenecks_detail.sql",
+        "detail": "QUALIFY ROW_NUMBER() OVER (PARTITION BY command_invocation_id, child_node_id ORDER BY parent_query_c"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__latest_authorisations_by_aggregation.sql",
+        "detail": "QUALIFY ROW_NUMBER() OVER (PARTITION BY aggregation_id ORDER BY authorisation_date_time_utc DESC) = "
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__micropayments_adjustments_refunds_joined.sql",
+        "detail": "QUALIFY ROW_NUMBER() OVER (PARTITION BY participant_id, micropayment_id ORDER BY amount DESC, type I"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__refunds_deduped.sql",
+        "detail": "QUALIFY ROW_NUMBER() OVER (PARTITION BY coalesced_id, COALESCE(micropayment_id, '0'), proposed_amoun"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__settlements_deduped.sql",
+        "detail": "QUALIFY ROW_NUMBER() OVER (PARTITION BY participant_id, settlement_id ORDER BY record_updated_timest"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__transactions_deduped_enghouse.sql",
+        "detail": "QUALIFY ROW_NUMBER() OVER (PARTITION BY operator_id, payment_reference, settlement_type ORDER BY (NO"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/gtfs/dim_areas.sql",
+        "detail": "QUALIFY ROW_NUMBER() OVER (PARTITION BY feed_key, area_id, area_name ORDER BY _line_number) = 1"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/gtfs/dim_calendar_dates.sql",
+        "detail": "QUALIFY ROW_NUMBER() OVER (PARTITION BY feed_key, service_id, date, exception_type ORDER BY _line_nu"
+      }
+    ],
+    "coalesce_wrapping_column_in_where": [
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__service_alerts_fully_unnested.sql",
+        "detail": "COALESCE(unnested_url_translation.language, unnested_header_text_translation.language, 'language') ="
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/ntd_funding_and_expenses/fct_operating_and_capital_funding_time_series.sql",
+        "detail": "COALESCE(int_op_total.key, int_cap_total.key) IN ('ceee48d5b549eacd30c16bc7af1ec79d', '4c39c378621ca"
+      },
+      {
+        "repo": "fivetran_dbt_shopify",
+        "path": "fivetran_dbt_shopify/models/graphql/intermediate/int_shopify_gql__discounts_abandoned_checkouts.sql",
+        "detail": "COALESCE(discount_application.value_type, '') <> ''"
+      },
+      {
+        "repo": "fivetran_dbt_shopify",
+        "path": "fivetran_dbt_shopify/models/rest/intermediate/int_shopify__discounts__abandoned_checkouts.sql",
+        "detail": "COALESCE(type, '') <> ''"
+      },
+      {
+        "repo": "select_dbt_snowflake_monitoring",
+        "path": "select_dbt_snowflake_monitoring/models/cost_per_query.sql",
+        "detail": "end_time > (SELECT COALESCE(DATE_ADD(MAX(end_time), -3, 'DAY'), '1970-01-01') FROM __dbt_expr)"
+      },
+      {
+        "repo": "select_dbt_snowflake_monitoring",
+        "path": "select_dbt_snowflake_monitoring/models/query_base_object_access.sql",
+        "detail": "query_start_time > (SELECT COALESCE(DATE_ADD(MAX(query_start_time), -1, 'DAY'), '1970-01-01') FROM _"
+      },
+      {
+        "repo": "select_dbt_snowflake_monitoring",
+        "path": "select_dbt_snowflake_monitoring/models/query_direct_object_access.sql",
+        "detail": "query_start_time > (SELECT COALESCE(DATE_ADD(MAX(query_start_time), -1, 'DAY'), '1970-01-01') FROM _"
+      },
+      {
+        "repo": "select_dbt_snowflake_monitoring",
+        "path": "select_dbt_snowflake_monitoring/models/staging/stg_access_history.sql",
+        "detail": "query_start_time > (SELECT COALESCE(MAX(query_start_time), '1970-01-01') FROM __dbt_expr)"
+      }
+    ],
+    "outer_filter_on_window_partition_key": [
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__vehicle_positions_trip_day_map_grouping.sql",
+        "detail": "CTE 'vehicle_positions', partition key(s) ['trip_id'] filtered outside window"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__refunds_deduped.sql",
+        "detail": "CTE 'refunds_populate_aggregation_id_dedupe_over_status', partition key(s) ['refund_id'] filtered outside window"
+      },
+      {
+        "repo": "snowplow_dbt_unified",
+        "path": "snowplow_dbt_unified/models/optional_modules/consent/snowplow_unified_consent_users.sql",
+        "detail": "CTE 'base', partition key(s) ['user_identifier'] filtered outside window"
+      },
+      {
+        "repo": "snowplow_dbt_web",
+        "path": "snowplow_dbt_web/models/optional_modules/consent/snowplow_web_consent_users.sql",
+        "detail": "CTE 'base', partition key(s) ['domain_userid'] filtered outside window"
+      }
+    ],
+    "other_func_on_filter_col": [
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/gtfs/dim_shapes_arrays.sql",
+        "detail": "ARRAY_LENGTH(pt_array) = ct"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/gtfs/fct_vehicle_locations_path.sql",
+        "detail": "ARRAY_LENGTH(pt_array) = n_vp"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/staging/transit_database/base/base_tdqi_gtfs_datasets_ct_gtfs_datasets_map.sql",
+        "detail": "TRIM(name) <> ''"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/staging/transit_database/base/base_tdqi_services_ct_services_map.sql",
+        "detail": "TRIM(name) <> ''"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/staging/transit_database/base/base_tts_organizations_ct_organizations_map.sql",
+        "detail": "TRIM(name) <> ''"
+      },
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/staging/transit_database/base/base_tts_services_ct_services_map.sql",
+        "detail": "TRIM(name) <> ''"
+      },
+      {
+        "repo": "elementary_dbt_data_reliability",
+        "path": "elementary_dbt_data_reliability/models/edr/alerts/alerts_anomaly_detection.sql",
+        "detail": "LOWER(status) <> 'skipped'"
+      },
+      {
+        "repo": "elementary_dbt_data_reliability",
+        "path": "elementary_dbt_data_reliability/models/edr/alerts/alerts_dbt_models.sql",
+        "detail": "LOWER(status) <> 'skipped'"
+      }
+    ],
+    "repeated_scan_scalar_subquery_agg": [
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/transit_database/fct_create_expiring_gtfs_issues.sql",
+        "detail": "table '__dbt_src_external_airtable_transit_data_quality_issues__services' scanned 2x with scalar agg subquery"
+      },
+      {
+        "repo": "mozilla_mozdbt",
+        "path": "mozilla_mozdbt/models/business_models/product/newtab/newtab_visits_v1.sql",
+        "detail": "table '__dbt_expr' scanned 2x with scalar agg subquery"
+      },
+      {
+        "repo": "select_dbt_snowflake_monitoring",
+        "path": "select_dbt_snowflake_monitoring/models/query_history_enriched.sql",
+        "detail": "table '__dbt_expr' scanned 2x with scalar agg subquery"
+      }
+    ],
+    "cross_model_dead_left_join": [
+      {
+        "repo": "cal_itp_data_infra",
+        "path": "cal_itp_data_infra/warehouse/models/mart/tides/tides_publication_organizations.sql",
+        "detail": "refs 'tides_publication_feeds' (view), drops ALL cols ['agency_name', 'feed_name', 'vehicle_positions_source_record_id'] from LEFT JOIN 'fm' (rhs_unique_in_yml=False)"
+      },
+      {
+        "repo": "fivetran_dbt_github",
+        "path": "fivetran_dbt_github/models/intermediate/int_github__issue_labels.sql",
+        "detail": "refs 'int_github__issue_label_joined' (project_default), drops ALL cols ['label'] from LEFT JOIN 'label' (rhs_unique_in_yml=False)"
+      },
+      {
+        "repo": "tuva_core",
+        "path": "tuva_core/models/claims_preprocessing/encounters/final/acute_inpatient__encounter_grain.sql",
+        "detail": "refs 'encounters__stg_medical_claim' (project_default), drops ALL cols ['ccs_category', 'ccs_category_description'] from LEFT JOIN 'c' (rhs_unique_in_yml=False)"
+      },
+      {
+        "repo": "tuva_core",
+        "path": "tuva_core/models/claims_preprocessing/encounters/final/ambulance__encounter_grain.sql",
+        "detail": "refs 'encounters__stg_medical_claim' (project_default), drops ALL cols ['ccs_category', 'ccs_category_description'] from LEFT JOIN 'c' (rhs_unique_in_yml=False)"
+      },
+      {
+        "repo": "tuva_core",
+        "path": "tuva_core/models/claims_preprocessing/encounters/final/asc__encounter_grain.sql",
+        "detail": "refs 'encounters__stg_medical_claim' (project_default), drops ALL cols ['ccs_category', 'ccs_category_description'] from LEFT JOIN 'c' (rhs_unique_in_yml=False)"
+      },
+      {
+        "repo": "tuva_core",
+        "path": "tuva_core/models/claims_preprocessing/encounters/final/dialysis__encounter_grain.sql",
+        "detail": "refs 'encounters__stg_medical_claim' (project_default), drops ALL cols ['ccs_category', 'ccs_category_description'] from LEFT JOIN 'c' (rhs_unique_in_yml=False)"
+      },
+      {
+        "repo": "tuva_core",
+        "path": "tuva_core/models/claims_preprocessing/encounters/final/dme__encounter_grain.sql",
+        "detail": "refs 'encounters__stg_medical_claim' (project_default), drops ALL cols ['ccs_category', 'ccs_category_description'] from LEFT JOIN 'c' (rhs_unique_in_yml=False)"
+      },
+      {
+        "repo": "tuva_core",
+        "path": "tuva_core/models/claims_preprocessing/encounters/final/emergency_department__encounter_grain.sql",
+        "detail": "refs 'encounters__stg_medical_claim' (project_default), drops ALL cols ['ccs_category', 'ccs_category_description'] from LEFT JOIN 'c' (rhs_unique_in_yml=False)"
+      }
+    ],
+    "distinct_over_unique_tested_key": [
+      {
+        "repo": "snowplow_dbt_unified",
+        "path": "snowplow_dbt_unified/models/optional_modules/consent/snowplow_unified_consent_cmp_stats.sql",
+        "detail": "SELECT DISTINCT on 'snowplow_unified_consent_log' projecting unique col(s) ['event_id']"
+      },
+      {
+        "repo": "snowplow_dbt_web",
+        "path": "snowplow_dbt_web/custom_example/models/snowplow_web_custom_modules/page_views/page_view_channel_engagement/bigquery/snowplow_web_pv_channel_engagement.sql",
+        "detail": "SELECT DISTINCT on 'snowplow_web_base_events_this_run' projecting unique col(s) ['event_id']"
+      },
+      {
+        "repo": "snowplow_dbt_web",
+        "path": "snowplow_dbt_web/custom_example/models/snowplow_web_custom_modules/page_views/page_view_channel_engagement/databricks/snowplow_web_pv_channel_engagement.sql",
+        "detail": "SELECT DISTINCT on 'snowplow_web_base_events_this_run' projecting unique col(s) ['event_id']"
+      },
+      {
+        "repo": "snowplow_dbt_web",
+        "path": "snowplow_dbt_web/custom_example/models/snowplow_web_custom_modules/page_views/page_view_channel_engagement/snowflake/snowplow_web_pv_channel_engagement.sql",
+        "detail": "SELECT DISTINCT on 'snowplow_web_base_events_this_run' projecting unique col(s) ['event_id']"
+      },
+      {
+        "repo": "snowplow_dbt_web",
+        "path": "snowplow_dbt_web/models/optional_modules/consent/snowplow_web_consent_cmp_stats.sql",
+        "detail": "SELECT DISTINCT on 'snowplow_web_consent_log' projecting unique col(s) ['event_id']"
+      }
+    ]
+  }
+}

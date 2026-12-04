@@ -1,0 +1,24 @@
+{
+  "tables": {
+    "orders": {
+      "columns": [
+        { "name": "id", "type": "INT", "nullable": false },
+        { "name": "customer_id", "type": "INT", "nullable": true },
+        { "name": "amount", "type": "INT", "nullable": true }
+      ],
+      "primary_key": ["id"]
+    },
+    "customers": {
+      "columns": [
+        { "name": "id", "type": "INT", "nullable": false },
+        { "name": "tier", "type": "INT", "nullable": true }
+      ],
+      "primary_key": ["id"]
+    },
+    "blocked": {
+      "columns": [
+        { "name": "customer_id", "type": "INT", "nullable": true }
+      ]
+    }
+  }
+}

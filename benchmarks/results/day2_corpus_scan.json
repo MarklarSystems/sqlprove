@@ -1,0 +1,852 @@
+{
+  "per_repo_and_patterns": {
+    "repo_stats": {
+      "bqbooster_dbt_bigquery_monitoring": {
+        "category": "warehouse_ops",
+        "dialect_hint": "bigquery",
+        "total_models": 129,
+        "parsed_models": 119,
+        "parse_rate": 0.922,
+        "pattern_counts": {
+          "select_star": 20,
+          "outer_filter_over_cte": 7,
+          "left_join_present": 6,
+          "outer_filter_over_group_by": 4,
+          "repeated_base_table_scan": 3,
+          "window_function": 3,
+          "function_wrapped_filter_col": 3,
+          "or_predicate_in_where": 2,
+          "union_all": 2,
+          "union_branch": 2,
+          "potentially_unused_left_join": 1,
+          "coalesce_in_join_on": 1,
+          "coalesce_in_where": 1
+        }
+      },
+      "brooklyn_dbt_artifacts": {
+        "category": "warehouse_ops",
+        "dialect_hint": "snowflake",
+        "total_models": 47,
+        "parsed_models": 45,
+        "parse_rate": 0.957,
+        "pattern_counts": {
+          "select_star": 34,
+          "outer_filter_over_cte": 21,
+          "left_join_present": 6,
+          "repeated_cte_reference": 5,
+          "window_function": 5,
+          "union_all": 4,
+          "union_branch": 4,
+          "outer_filter_over_window": 3,
+          "row_number_dedup": 3,
+          "outer_filter_over_group_by": 2,
+          "or_predicate_in_where": 2,
+          "select_distinct": 1,
+          "outer_filter_over_union": 1,
+          "repeated_base_table_scan": 1,
+          "qualify_clause": 1
+        }
+      },
+      "cal_itp_data_infra": {
+        "category": "enterprise_prod",
+        "dialect_hint": "bigquery",
+        "total_models": 629,
+        "parsed_models": 609,
+        "parse_rate": 0.968,
+        "pattern_counts": {
+          "select_star": 597,
+          "left_join_present": 196,
+          "window_function": 146,
+          "outer_filter_over_cte": 122,
+          "qualify_clause": 117,
+          "repeated_cte_reference": 93,
+          "select_distinct": 55,
+          "row_number_dedup": 33,
+          "union_all": 24,
+          "union_branch": 24,
+          "potentially_unused_left_join": 24,
+          "or_predicate_in_where": 20,
+          "outer_filter_over_window": 14,
+          "function_wrapped_filter_col": 12,
+          "repeated_base_table_scan": 12,
+          "outer_filter_over_group_by": 10,
+          "coalesce_in_join_on": 6,
+          "coalesce_in_where": 5,
+          "in_subquery": 5,
+          "outer_filter_over_subquery": 5,
+          "left_join_null_rejected_in_where": 2,
+          "outer_filter_over_union": 1
+        }
+      },
+      "dagster_open_platform": {
+        "category": "enterprise_prod",
+        "dialect_hint": "snowflake",
+        "total_models": 2,
+        "parsed_models": 2,
+        "parse_rate": 1.0,
+        "pattern_counts": {
+          "function_wrapped_filter_col": 2,
+          "or_predicate_in_where": 2
+        }
+      },
+      "elementary_dbt_data_reliability": {
+        "category": "warehouse_ops",
+        "dialect_hint": "snowflake",
+        "total_models": 30,
+        "parsed_models": 18,
+        "parse_rate": 0.6,
+        "pattern_counts": {
+          "select_star": 9,
+          "function_wrapped_filter_col": 6,
+          "outer_filter_over_cte": 6,
+          "outer_filter_over_union": 1,
+          "union_all": 1,
+          "union_branch": 1,
+          "window_function": 1
+        }
+      },
+      "fivetran_dbt_ad_reporting": {
+        "category": "fivetran_saas",
+        "dialect_hint": "bigquery",
+        "total_models": 20,
+        "parsed_models": 10,
+        "parse_rate": 0.5,
+        "pattern_counts": {
+          "select_star": 10
+        }
+      },
+      "fivetran_dbt_github": {
+        "category": "fivetran_saas",
+        "dialect_hint": "bigquery",
+        "total_models": 47,
+        "parsed_models": 42,
+        "parse_rate": 0.894,
+        "pattern_counts": {
+          "select_star": 27,
+          "outer_filter_over_cte": 3,
+          "left_join_present": 3,
+          "repeated_cte_reference": 2,
+          "coalesce_in_join_on": 1
+        }
+      },
+      "fivetran_dbt_hubspot": {
+        "category": "fivetran_saas",
+        "dialect_hint": "bigquery",
+        "total_models": 205,
+        "parsed_models": 149,
+        "parse_rate": 0.727,
+        "pattern_counts": {
+          "select_star": 62,
+          "left_join_present": 9,
+          "coalesce_in_where": 6,
+          "outer_filter_over_cte": 6,
+          "repeated_cte_reference": 1,
+          "window_function": 1
+        }
+      },
+      "fivetran_dbt_jira": {
+        "category": "fivetran_saas",
+        "dialect_hint": "bigquery",
+        "total_models": 63,
+        "parsed_models": 50,
+        "parse_rate": 0.794,
+        "pattern_counts": {
+          "select_star": 32,
+          "left_join_present": 8,
+          "outer_filter_over_cte": 4,
+          "repeated_cte_reference": 4,
+          "function_wrapped_filter_col": 2,
+          "or_predicate_in_where": 2,
+          "coalesce_in_where": 2,
+          "window_function": 1
+        }
+      },
+      "fivetran_dbt_netsuite": {
+        "category": "fivetran_saas",
+        "dialect_hint": "bigquery",
+        "total_models": 108,
+        "parsed_models": 92,
+        "parse_rate": 0.852,
+        "pattern_counts": {
+          "select_star": 65,
+          "outer_filter_over_cte": 35,
+          "coalesce_in_where": 28,
+          "left_join_present": 8,
+          "repeated_cte_reference": 6,
+          "function_wrapped_filter_col": 4,
+          "union_all": 2,
+          "union_branch": 2,
+          "in_subquery": 1,
+          "coalesce_in_join_on": 1,
+          "left_join_null_rejected_in_where": 1
+        }
+      },
+      "fivetran_dbt_quickbooks": {
+        "category": "fivetran_saas",
+        "dialect_hint": "bigquery",
+        "total_models": 148,
+        "parsed_models": 136,
+        "parse_rate": 0.919,
+        "pattern_counts": {
+          "select_star": 83,
+          "outer_filter_over_cte": 39,
+          "coalesce_in_where": 32,
+          "left_join_present": 23,
+          "union_all": 17,
+          "union_branch": 17,
+          "repeated_cte_reference": 14,
+          "repeated_base_table_scan": 7,
+          "coalesce_in_join_on": 2,
+          "select_distinct": 2,
+          "outer_filter_over_union": 1,
+          "window_function": 1
+        }
+      },
+      "fivetran_dbt_salesforce": {
+        "category": "fivetran_saas",
+        "dialect_hint": "bigquery",
+        "total_models": 28,
+        "parsed_models": 23,
+        "parse_rate": 0.821,
+        "pattern_counts": {
+          "select_star": 22,
+          "outer_filter_over_cte": 20,
+          "coalesce_in_where": 14,
+          "function_wrapped_filter_col": 4,
+          "outer_filter_over_window": 4,
+          "row_number_dedup": 4,
+          "window_function": 4,
+          "left_join_present": 3,
+          "repeated_cte_reference": 3,
+          "repeated_base_table_scan": 1
+        }
+      },
+      "fivetran_dbt_shopify": {
+        "category": "fivetran_saas",
+        "dialect_hint": "bigquery",
+        "total_models": 264,
+        "parsed_models": 234,
+        "parse_rate": 0.886,
+        "pattern_counts": {
+          "select_star": 129,
+          "left_join_present": 45,
+          "coalesce_in_where": 17,
+          "outer_filter_over_cte": 14,
+          "repeated_cte_reference": 9,
+          "function_wrapped_filter_col": 6,
+          "union_all": 4,
+          "union_branch": 4,
+          "potentially_unused_left_join": 3,
+          "coalesce_in_join_on": 2,
+          "select_distinct": 2,
+          "repeated_base_table_scan": 2
+        }
+      },
+      "fivetran_dbt_stripe": {
+        "category": "fivetran_saas",
+        "dialect_hint": "bigquery",
+        "total_models": 71,
+        "parsed_models": 59,
+        "parse_rate": 0.831,
+        "pattern_counts": {
+          "select_star": 34,
+          "outer_filter_over_cte": 4,
+          "window_function": 3,
+          "left_join_present": 3,
+          "repeated_cte_reference": 2,
+          "outer_filter_over_window": 1,
+          "row_number_dedup": 1,
+          "coalesce_in_join_on": 1,
+          "select_distinct": 1,
+          "outer_filter_over_group_by": 1,
+          "union_all": 1,
+          "union_branch": 1
+        }
+      },
+      "fivetran_dbt_zendesk": {
+        "category": "fivetran_saas",
+        "dialect_hint": "bigquery",
+        "total_models": 100,
+        "parsed_models": 71,
+        "parse_rate": 0.71,
+        "pattern_counts": {
+          "select_star": 48,
+          "left_join_present": 17,
+          "outer_filter_over_cte": 15,
+          "repeated_cte_reference": 6,
+          "coalesce_in_where": 6,
+          "union_all": 3,
+          "union_branch": 3,
+          "potentially_unused_left_join": 3,
+          "function_wrapped_filter_col": 1,
+          "outer_filter_over_subquery": 1,
+          "select_distinct": 1
+        }
+      },
+      "jaffle-shop": {
+        "category": "reference",
+        "dialect_hint": "duckdb",
+        "total_models": 13,
+        "parsed_models": 13,
+        "parse_rate": 1.0,
+        "pattern_counts": {
+          "select_star": 13,
+          "left_join_present": 3,
+          "window_function": 1
+        }
+      },
+      "jaffle-shop-classic": {
+        "category": "reference",
+        "dialect_hint": "duckdb",
+        "total_models": 5,
+        "parsed_models": 4,
+        "parse_rate": 0.8,
+        "pattern_counts": {
+          "select_star": 4,
+          "left_join_present": 1,
+          "repeated_cte_reference": 1
+        }
+      },
+      "mozilla_mozdbt": {
+        "category": "enterprise_prod",
+        "dialect_hint": "bigquery",
+        "total_models": 2,
+        "parsed_models": 2,
+        "parse_rate": 1.0,
+        "pattern_counts": {
+          "select_star": 2,
+          "function_wrapped_filter_col": 1,
+          "left_join_present": 1,
+          "or_predicate_in_where": 1,
+          "outer_filter_over_cte": 1,
+          "outer_filter_over_group_by": 1,
+          "repeated_cte_reference": 1
+        }
+      },
+      "select_dbt_snowflake_monitoring": {
+        "category": "warehouse_ops",
+        "dialect_hint": "snowflake",
+        "total_models": 25,
+        "parsed_models": 24,
+        "parse_rate": 0.96,
+        "pattern_counts": {
+          "coalesce_in_where": 8,
+          "select_star": 7,
+          "window_function": 7,
+          "outer_filter_over_cte": 5,
+          "repeated_base_table_scan": 4,
+          "qualify_clause": 4,
+          "row_number_dedup": 4,
+          "left_join_present": 3,
+          "repeated_cte_reference": 3,
+          "union_all": 3,
+          "union_branch": 3,
+          "outer_filter_over_window": 2,
+          "select_distinct": 1,
+          "left_join_null_rejected_in_where": 1,
+          "or_predicate_in_where": 1
+        }
+      },
+      "snowplow_dbt_ecommerce": {
+        "category": "event_analytics",
+        "dialect_hint": "bigquery",
+        "total_models": 20,
+        "parsed_models": 8,
+        "parse_rate": 0.4,
+        "pattern_counts": {
+          "select_star": 5
+        }
+      },
+      "snowplow_dbt_unified": {
+        "category": "event_analytics",
+        "dialect_hint": "bigquery",
+        "total_models": 46,
+        "parsed_models": 22,
+        "parse_rate": 0.478,
+        "pattern_counts": {
+          "select_star": 8,
+          "window_function": 6,
+          "left_join_present": 4,
+          "outer_filter_over_cte": 3,
+          "outer_filter_over_window": 3,
+          "or_predicate_in_where": 2,
+          "repeated_cte_reference": 2,
+          "select_distinct": 2,
+          "row_number_dedup": 2,
+          "union_all": 2,
+          "union_branch": 2,
+          "outer_filter_over_group_by": 1,
+          "repeated_base_table_scan": 1
+        }
+      },
+      "snowplow_dbt_web": {
+        "category": "event_analytics",
+        "dialect_hint": "bigquery",
+        "total_models": 55,
+        "parsed_models": 30,
+        "parse_rate": 0.545,
+        "pattern_counts": {
+          "select_star": 11,
+          "left_join_present": 10,
+          "window_function": 9,
+          "select_distinct": 6,
+          "outer_filter_over_cte": 3,
+          "outer_filter_over_window": 3,
+          "repeated_base_table_scan": 2,
+          "or_predicate_in_where": 2,
+          "repeated_cte_reference": 2,
+          "row_number_dedup": 2,
+          "outer_filter_over_group_by": 1
+        }
+      },
+      "tpcds_dbt_duckdb": {
+        "category": "tpcds_benchmark",
+        "dialect_hint": "duckdb",
+        "total_models": 99,
+        "parsed_models": 99,
+        "parse_rate": 1.0,
+        "pattern_counts": {
+          "outer_filter_over_cte": 99,
+          "select_star": 99,
+          "repeated_cte_reference": 66,
+          "or_predicate_in_where": 27,
+          "outer_filter_over_subquery": 26,
+          "union_branch": 20,
+          "outer_filter_over_group_by": 19,
+          "union_all": 17,
+          "function_wrapped_filter_col": 17,
+          "window_function": 15,
+          "outer_filter_over_window": 10,
+          "left_join_present": 9,
+          "in_subquery": 9,
+          "outer_filter_over_union": 8,
+          "potentially_unused_left_join": 7,
+          "select_distinct": 5,
+          "union_distinct": 3,
+          "left_join_null_rejected_in_where": 1,
+          "coalesce_in_where": 1
+        }
+      },
+      "tpcds_duckdb_queries": {
+        "category": "tpcds_benchmark",
+        "dialect_hint": "duckdb",
+        "total_models": 99,
+        "parsed_models": 99,
+        "parse_rate": 1.0,
+        "pattern_counts": {
+          "repeated_base_table_scan": 59,
+          "or_predicate_in_where": 27,
+          "outer_filter_over_subquery": 26,
+          "select_star": 22,
+          "outer_filter_over_cte": 21,
+          "repeated_cte_reference": 20,
+          "union_branch": 20,
+          "outer_filter_over_group_by": 19,
+          "union_all": 17,
+          "function_wrapped_filter_col": 17,
+          "window_function": 15,
+          "in_subquery": 10,
+          "outer_filter_over_window": 10,
+          "left_join_present": 9,
+          "outer_filter_over_union": 8,
+          "potentially_unused_left_join": 8,
+          "select_distinct": 5,
+          "union_distinct": 3,
+          "left_join_null_rejected_in_where": 1,
+          "coalesce_in_where": 1
+        }
+      },
+      "tuva_core": {
+        "category": "enterprise_prod",
+        "dialect_hint": "snowflake",
+        "total_models": 337,
+        "parsed_models": 278,
+        "parse_rate": 0.825,
+        "pattern_counts": {
+          "select_distinct": 171,
+          "left_join_present": 76,
+          "select_star": 72,
+          "window_function": 62,
+          "outer_filter_over_cte": 52,
+          "repeated_cte_reference": 52,
+          "repeated_base_table_scan": 42,
+          "outer_filter_over_group_by": 27,
+          "union_all": 25,
+          "union_branch": 25,
+          "outer_filter_over_window": 23,
+          "row_number_dedup": 22,
+          "or_predicate_in_where": 21,
+          "potentially_unused_left_join": 13,
+          "function_wrapped_filter_col": 12,
+          "outer_filter_over_union": 2,
+          "outer_filter_over_subquery": 2,
+          "coalesce_in_join_on": 1
+        }
+      },
+      "velir_dbt_ga4": {
+        "category": "event_analytics",
+        "dialect_hint": "bigquery",
+        "total_models": 61,
+        "parsed_models": 20,
+        "parse_rate": 0.328,
+        "pattern_counts": {
+          "select_star": 18,
+          "window_function": 13,
+          "left_join_present": 10,
+          "select_distinct": 8,
+          "repeated_base_table_scan": 4,
+          "qualify_clause": 3,
+          "row_number_dedup": 3,
+          "potentially_unused_left_join": 2,
+          "function_wrapped_filter_col": 1,
+          "outer_filter_over_cte": 1,
+          "outer_filter_over_window": 1
+        }
+      }
+    },
+    "dbt_pattern_totals": {
+      "select_star": 1312,
+      "left_join_present": 435,
+      "outer_filter_over_cte": 361,
+      "window_function": 263,
+      "select_distinct": 250,
+      "repeated_cte_reference": 206,
+      "qualify_clause": 125,
+      "coalesce_in_where": 119,
+      "union_all": 88,
+      "union_branch": 88,
+      "repeated_base_table_scan": 79,
+      "row_number_dedup": 74,
+      "or_predicate_in_where": 55,
+      "function_wrapped_filter_col": 54,
+      "outer_filter_over_window": 54,
+      "outer_filter_over_group_by": 47,
+      "potentially_unused_left_join": 46,
+      "coalesce_in_join_on": 15,
+      "outer_filter_over_subquery": 8,
+      "outer_filter_over_union": 6,
+      "in_subquery": 6,
+      "left_join_null_rejected_in_where": 4
+    },
+    "dbt_pattern_repo_spread": {
+      "select_star": 23,
+      "left_join_present": 20,
+      "outer_filter_over_cte": 19,
+      "repeated_cte_reference": 17,
+      "window_function": 15,
+      "function_wrapped_filter_col": 12,
+      "union_all": 12,
+      "union_branch": 12,
+      "repeated_base_table_scan": 11,
+      "select_distinct": 11,
+      "or_predicate_in_where": 10,
+      "coalesce_in_where": 10,
+      "outer_filter_over_window": 9,
+      "row_number_dedup": 9,
+      "outer_filter_over_group_by": 8,
+      "coalesce_in_join_on": 8,
+      "potentially_unused_left_join": 6,
+      "outer_filter_over_union": 5,
+      "qualify_clause": 4,
+      "outer_filter_over_subquery": 3,
+      "left_join_null_rejected_in_where": 3,
+      "in_subquery": 2
+    },
+    "tpcds_pattern_totals": {
+      "repeated_base_table_scan": 59,
+      "or_predicate_in_where": 27,
+      "outer_filter_over_subquery": 26,
+      "select_star": 22,
+      "outer_filter_over_cte": 21,
+      "repeated_cte_reference": 20,
+      "union_branch": 20,
+      "outer_filter_over_group_by": 19,
+      "union_all": 17,
+      "function_wrapped_filter_col": 17,
+      "window_function": 15,
+      "in_subquery": 10,
+      "outer_filter_over_window": 10,
+      "left_join_present": 9,
+      "outer_filter_over_union": 8,
+      "potentially_unused_left_join": 8,
+      "select_distinct": 5,
+      "union_distinct": 3,
+      "left_join_null_rejected_in_where": 1,
+      "coalesce_in_where": 1
+    },
+    "examples": {
+      "left_join_present": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/bigquery_audit_logs_v2.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/combined_jobs_inputs.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/table/write_only_tables.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/unused_tables.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/write_ingestion/write_ingestion_errors_analysis.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/intermediate/stg_partitions_monitoring.sql",
+        "brooklyn_dbt_artifacts/models/dim_dbt__current_models.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__flaky_tests.sql"
+      ],
+      "outer_filter_over_cte": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/bigquery_audit_logs_v2.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/bi_engine/bi_engine_materialized_view_analysis.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/dbt/most_repeated_models.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/job_timeline_analysis.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/materialization_candidates.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/most_repeated_jobs.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/table/write_only_tables.sql",
+        "brooklyn_dbt_artifacts/models/dim_dbt__current_models.sql"
+      ],
+      "outer_filter_over_group_by": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/bigquery_audit_logs_v2.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/dbt/most_repeated_models.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/most_repeated_jobs.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/table/write_only_tables.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__flaky_tests_detail.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__model_performance.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__all_tu_in_vp.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__scheduled_trips_in_tu_feed.sql"
+      ],
+      "potentially_unused_left_join": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/bigquery_audit_logs_v2.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__lead_time.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__daily_assessment_candidate_entities.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__cleaned_micropayment_device_transactions.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__dim_product_data.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__latest_authorisations_by_aggregation.sql",
+        "cal_itp_data_infra/warehouse/models/mart/gtfs/dim_schedule_feeds.sql",
+        "cal_itp_data_infra/warehouse/models/mart/gtfs/dim_stop_arrivals.sql"
+      ],
+      "repeated_base_table_scan": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/bigquery_audit_logs_v2.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/most_repeated_jobs.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/write_ingestion/write_ingestion_errors_analysis.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__consumption_daily_detail.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/ntd_validation/int_ntd_rr20_financial_fare_revenues.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/ntd_validation/int_ntd_rr20_financial_specific_funds.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/ntd_validation/int_ntd_rr20_financial_total_exp.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/ntd_validation/int_ntd_rr20_service_1alldata.sql"
+      ],
+      "coalesce_in_join_on": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/combined_jobs_inputs.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__trip_updates_trip_stop_day_map_grouping.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__naive_organization_service_dataset_full_join.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/transit_database/dimensions/int_transit_database__service_components_dim.sql",
+        "cal_itp_data_infra/warehouse/models/mart/gtfs/fct_observed_trips.sql",
+        "cal_itp_data_infra/warehouse/models/mart/gtfs/fct_vehicle_locations.sql",
+        "cal_itp_data_infra/warehouse/models/mart/gtfs_rollup/fct_monthly_schedule_rt_route_direction_summary.sql",
+        "fivetran_dbt_github/models/github__daily_metrics.sql"
+      ],
+      "select_star": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/jobs_by_project_with_cost.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/storage_with_cost.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/table_and_storage_with_cost.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/job_failure_analysis.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/job_timeline_analysis.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/materialization_candidates.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/most_expensive_jobs.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/query_with_better_pricing_using_flat_pricing_view.sql"
+      ],
+      "window_function": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/datamart/job/error_rate_over_time.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/intermediate/job/jobs_costs_incremental.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/global/datamart/cost_trend_comparison.sql",
+        "brooklyn_dbt_artifacts/models/dim_dbt__current_models.sql",
+        "brooklyn_dbt_artifacts/models/dim_dbt__lineage_edges.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__consumption_by_model.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__dag_bottlenecks_detail.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__flaky_tests_detail.sql"
+      ],
+      "function_wrapped_filter_col": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/intermediate/billing/compute_billing_per_hour.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/billing/storage_billing_per_hour.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/table/write_only_tables.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__lead_time.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__naive_organization_service_dataset_full_join.sql",
+        "cal_itp_data_infra/warehouse/models/mart/gtfs/dim_schedule_feeds.sql",
+        "cal_itp_data_infra/warehouse/models/mart/gtfs/dim_shapes_arrays.sql",
+        "cal_itp_data_infra/warehouse/models/mart/gtfs/fct_stop_time_metrics.sql"
+      ],
+      "or_predicate_in_where": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/compute/intermediate/billing/compute_billing_per_hour.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/table/write_only_tables.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily_detail.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__trip_updates_trip_stop_day_map_grouping.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__authorisations_deduped.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__device_transaction_pairs_common_fields.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__filtered_micropayments.sql"
+      ],
+      "union_all": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/write_ingestion/write_ingestion_cost_per_table.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/write_ingestion/write_ingestion_errors_analysis.sql",
+        "brooklyn_dbt_artifacts/models/dim_dbt__lineage_edges.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__consumption_daily_detail.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily_detail.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__unioned_parse_outcomes.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__rt_validation_notices.sql"
+      ],
+      "union_branch": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/write_ingestion/write_ingestion_cost_per_table.sql",
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/datamart/write_ingestion/write_ingestion_errors_analysis.sql",
+        "brooklyn_dbt_artifacts/models/dim_dbt__lineage_edges.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__consumption_daily_detail.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily_detail.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__unioned_parse_outcomes.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__rt_validation_notices.sql"
+      ],
+      "coalesce_in_where": [
+        "bqbooster_dbt_bigquery_monitoring/models/monitoring/storage/intermediate/table_reference_incremental.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__service_alerts_fully_unnested.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__naive_organization_service_dataset_full_join.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__organization_dataset_map.sql",
+        "cal_itp_data_infra/warehouse/models/mart/gtfs_quality/idx_monthly_reports_site.sql",
+        "cal_itp_data_infra/warehouse/models/mart/ntd_funding_and_expenses/fct_operating_and_capital_funding_time_series.sql",
+        "fivetran_dbt_hubspot/models/intermediate/int_hubspot__owners_enhanced.sql",
+        "fivetran_dbt_hubspot/models/sales/hubspot__company_lists.sql"
+      ],
+      "outer_filter_over_window": [
+        "brooklyn_dbt_artifacts/models/dim_dbt__current_models.sql",
+        "brooklyn_dbt_artifacts/models/dim_dbt__lineage_edges.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__flaky_tests_detail.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__vehicle_positions_trip_day_map_grouping.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_schedule__frequencies_stop_times.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__authorisations_deduped.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__deduped_customer_funding_sources.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__latest_authorisations_by_aggregation.sql"
+      ],
+      "repeated_cte_reference": [
+        "brooklyn_dbt_artifacts/models/dim_dbt__current_models.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__dag_bottlenecks_detail.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__model_performance.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__run_health_daily_detail.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__trip_updates_trip_stop_day_map_grouping.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__all_tu_in_vp.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__authentication_acceptable.sql"
+      ],
+      "row_number_dedup": [
+        "brooklyn_dbt_artifacts/models/dim_dbt__current_models.sql",
+        "brooklyn_dbt_artifacts/models/dim_dbt__lineage_edges.sql",
+        "brooklyn_dbt_artifacts/models/fct_dbt__dag_bottlenecks_detail.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__authorisations_deduped.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__latest_authorisations_by_aggregation.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__matched_device_transactions.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__micropayments_adjustments_refunds_joined.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__refunds_deduped.sql"
+      ],
+      "select_distinct": [
+        "brooklyn_dbt_artifacts/models/dim_dbt__lineage_edges.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__distinct_download_configs.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__trip_updates_trip_stop_day_map_grouping.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__vehicle_positions_trip_stop_day_map_grouping.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__feed_aggregator.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__lead_time.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__rt_https.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/int_gtfs_quality__naive_organization_service_dataset_full_join.sql"
+      ],
+      "outer_filter_over_union": [
+        "brooklyn_dbt_artifacts/models/fct_dbt__consumption_daily_detail.sql",
+        "cal_itp_data_infra/warehouse/models/mart/tides/tides_gtfs_datasets.sql",
+        "elementary_dbt_data_reliability/models/edr/alerts/alerts_dbt_models.sql",
+        "fivetran_dbt_quickbooks/models/double_entry_transactions/int_quickbooks__invoice_double_entry.sql",
+        "tuva_core/models/claims_preprocessing/encounters/intermediate/encounters__combined_claim_line_crosswalk.sql",
+        "tuva_core/models/normalized_layer/intermediate/normalized_input__int_procedure_date_normalize.sql"
+      ],
+      "qualify_clause": [
+        "brooklyn_dbt_artifacts/models/fct_dbt__dag_bottlenecks_detail.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__daily_url_index.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_schedule__stop_times_grouped.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__customers_vaults_to_aggregations.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__latest_authorisations_by_aggregation.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__micropayments_adjustments_refunds_joined.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__refunds_deduped.sql",
+        "cal_itp_data_infra/warehouse/models/intermediate/payments/int_payments__settlements_deduped.sql"
+      ],
+      "left_join_null_rejected_in_where": [
+        "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__daily_url_index.sql",
+        "cal_itp_data_infra/warehouse/models/mart/gtfs/fct_scheduled_trips.sql",
+        "fivetran_dbt_netsuite/models/netsuite2/intermediate/base/int_netsuite2__transaction_lines.sql",
+        "select_dbt_snowflake_monitoring/models/hourly_spend.sql"
+      ],
+      "in_subquery": [
+        "cal_itp_data_infra/warehouse/models/mart/tides/tides_agency.sql",
+        "cal_itp_data_infra/warehouse/models/mart/tides/tides_gtfs_datasets.sql",
+        "cal_itp_data_infra/warehouse/models/mart/tides/tides_organizations.sql",
+        "cal_itp_data_infra/warehouse/models/mart/tides/tides_provider_gtfs_data.sql",
+        "cal_itp_data_infra/warehouse/models/mart/tides/tides_services.sql",
+        "fivetran_dbt_netsuite/models/netsuite/intermediate/int_netsuite__accountxperiod_exchange_rate_map.sql"
+      ],
+      "outer_filter_over_subquery": [
+        "cal_itp_data_infra/warehouse/models/mart/tides/tides_gtfs_datasets.sql",
+        "cal_itp_data_infra/warehouse/models/staging/payments/enghouse/stg_enghouse__pay_windows.sql",
+        "cal_itp_data_infra/warehouse/models/staging/payments/enghouse/stg_enghouse__taps.sql",
+        "cal_itp_data_infra/warehouse/models/staging/payments/enghouse/stg_enghouse__ticket_results.sql",
+        "cal_itp_data_infra/warehouse/models/staging/payments/enghouse/stg_enghouse__transactions.sql",
+        "fivetran_dbt_zendesk/models/intermediate/int_zendesk__schedule_holiday.sql",
+        "tuva_core/models/claims_preprocessing/provider_attribution/final/provider_attribution__provider_ranking.sql",
+        "tuva_core/models/core/staging/core__stg_coderx_classes.sql"
+      ]
+    }
+  },
+  "raw_regex_sanity": {
+    "dbt_model_files_checked": 2455,
+    "raw_hits": {
+      "raw_coalesce": 495,
+      "config_table": 294,
+      "raw_select_distinct": 269,
+      "config_partition_by": 195,
+      "raw_row_number": 186,
+      "config_incremental": 178,
+      "raw_qualify": 136,
+      "config_cluster_by": 102,
+      "raw_is_incremental": 63,
+      "config_view": 61,
+      "config_ephemeral": 14,
+      "raw_not_exists": 4,
+      "raw_union_distinct": 1
+    }
+  },
+  "dbt_schema_and_dag": {
+    "total_schema_yml_files": 484,
+    "repos_with_unique_tests": 20,
+    "unique_test_mentions": 370,
+    "unique_combination_tests": 476,
+    "not_null_test_mentions": 1231,
+    "relationships_tests": 93,
+    "unique_tested_models_count": 809,
+    "total_dbt_models_in_dag": 2445,
+    "models_with_multi_same_ref": 107,
+    "models_with_diamond_ref_dag": 142,
+    "diamond_examples": [
+      "bqbooster_dbt_bigquery_monitoring/models/monitoring/global/datamart/daily_spend.sql -> refs ['compute_billing_per_hour', 'storage_billing_per_hour'] which both scan 'gcp_billing_export_resource_v1' (mats=['incremental', 'incremental'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_rt__vehicle_positions_trip_stop_day_map_grouping.sql -> refs ['fct_scheduled_trips', 'fct_daily_rt_feed_files'] which both scan 'fct_daily_schedule_feeds' (mats=['table', 'incremental'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_schedule__frequencies_stop_times.sql -> refs ['dim_frequencies', 'dim_stop_times'] which both scan 'dim_schedule_feeds' (mats=['incremental', 'incremental'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_schedule__stop_order_by_route.sql -> refs ['dim_routes', 'fct_daily_schedule_feeds'] which both scan 'dim_schedule_feeds' (mats=['incremental', 'table'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs/int_gtfs_schedule__stop_times_grouped.sql -> refs ['dim_stop_times', 'dim_stops'] which both scan 'dim_schedule_feeds' (mats=['incremental', 'incremental'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__all_tu_in_vp.sql -> refs ['int_gtfs_quality__guideline_checks_index', 'dim_provider_gtfs_data'] which both scan 'int_gtfs_quality__daily_assessment_candidate_entities' (mats=['table', 'table'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__complete_wheelchair_accessibility_data.sql -> refs ['dim_trips', 'dim_stops'] which both scan 'dim_schedule_feeds' (mats=['incremental', 'incremental'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__feed_listed.sql -> refs ['int_gtfs_quality__guideline_checks_index', 'dim_provider_gtfs_data'] which both scan 'int_gtfs_quality__daily_assessment_candidate_entities' (mats=['table', 'table'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__no_expired_services.sql -> refs ['dim_calendar', 'dim_calendar_dates'] which both scan 'dim_schedule_feeds' (mats=['incremental', 'incremental'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__passes_fares_validator.sql -> refs ['fct_schedule_feed_files', 'fct_daily_schedule_feed_validation_notices'] which both scan 'dim_schedule_feeds' (mats=['table', 'table'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__pathways_valid.sql -> refs ['dim_stops', 'dim_routes', 'fct_schedule_feed_files', 'fct_daily_schedule_feed_validation_notices'] which both scan 'dim_schedule_feeds' (mats=['incremental', 'incremental', 'table', 'table'])",
+      "cal_itp_data_infra/warehouse/models/intermediate/gtfs_quality/guidelines_checks/int_gtfs_quality__persistent_ids_schedule.sql -> refs ['dim_stops', 'dim_routes', 'dim_agency', 'int_gtfs_quality__feed_version_history'] which both scan 'dim_schedule_feeds' (mats=['incremental', 'incremental', 'incremental', 'default_view_or_project'])"
+    ],
+    "direct_left_join_to_unique_tested_ref": 35,
+    "cross_view_join_pruning_candidates": 194,
+    "cross_view_examples": [
+      "bqbooster_dbt_bigquery_monitoring/models/monitoring/base/bigquery_audit_logs.sql refs view/default 'bigquery_audit_logs_v2' (bqbooster_dbt_bigquery_monitoring/models/monitoring/base/bigquery_audit_logs_v2.sql) which contains LEFT JOIN(s)",
+      "cal_itp_data_infra/warehouse/models/mart/tides/tides_publication_organizations.sql refs view/default 'tides_publication_feeds' (cal_itp_data_infra/warehouse/models/mart/tides/tides_publication_feeds.sql) which contains LEFT JOIN(s)",
+      "snowplow_dbt_ecommerce/models/sessions/scratch/snowplow_ecommerce_sessions_this_run.sql refs view/default 'snowplow_ecommerce_transaction_interactions_this_run' (snowplow_dbt_ecommerce/models/transactions/scratch/snowplow_ecommerce_transaction_interactions_this_run.sql) which contains LEFT JOIN(s)",
+      "snowplow_dbt_web/custom_example/models/snowplow_web_custom_modules/page_views/page_view_channel_engagement/snowflake/snowplow_web_pv_channel_engagement.sql refs view/default 'snowplow_web_page_views_this_run' (snowplow_dbt_web/models/page_views/scratch/snowflake/snowplow_web_page_views_this_run.sql) which contains LEFT JOIN(s)",
+      "snowplow_dbt_web/custom_example/models/snowplow_web_custom_modules/sessions/sessions_conversion/snowplow_web_sessions_conversion_this_run.sql refs view/default 'snowplow_web_page_views_this_run' (snowplow_dbt_web/models/page_views/scratch/snowflake/snowplow_web_page_views_this_run.sql) which contains LEFT JOIN(s)",
+      "snowplow_dbt_web/custom_example/models/snowplow_web_custom_modules/sessions/snowplow_web_sessions_custom.sql refs view/default 'snowplow_web_sessions_this_run' (snowplow_dbt_web/models/sessions/scratch/snowflake/snowplow_web_sessions_this_run.sql) which contains LEFT JOIN(s)",
+      "tuva_core/models/claims_preprocessing/claims_enrollment_flags/claims_enrollment__flag_claims_with_enrollment.sql refs view/default 'normalized__medical_claim' (tuva_core/models/normalized_layer/final/normalized__medical_claim.sql) which contains LEFT JOIN(s)",
+      "tuva_core/models/claims_preprocessing/claims_enrollment_flags/claims_enrollment__flag_rx_claims_with_enrollment.sql refs view/default 'normalized__pharmacy_claim' (tuva_core/models/normalized_layer/final/normalized__pharmacy_claim.sql) which contains LEFT JOIN(s)",
+      "tuva_core/models/claims_preprocessing/encounters/final/ambulance__encounter_grain.sql refs view/default 'encounters__combined_claim_line_crosswalk' (tuva_core/models/claims_preprocessing/encounters/intermediate/encounters__combined_claim_line_crosswalk.sql) which contains LEFT JOIN(s)",
+      "tuva_core/models/claims_preprocessing/encounters/final/asc__encounter_grain.sql refs view/default 'encounters__combined_claim_line_crosswalk' (tuva_core/models/claims_preprocessing/encounters/intermediate/encounters__combined_claim_line_crosswalk.sql) which contains LEFT JOIN(s)",
+      "tuva_core/models/claims_preprocessing/encounters/final/dialysis__encounter_grain.sql refs view/default 'encounters__combined_claim_line_crosswalk' (tuva_core/models/claims_preprocessing/encounters/intermediate/encounters__combined_claim_line_crosswalk.sql) which contains LEFT JOIN(s)",
+      "tuva_core/models/claims_preprocessing/encounters/final/dme__encounter_grain.sql refs view/default 'encounters__combined_claim_line_crosswalk' (tuva_core/models/claims_preprocessing/encounters/intermediate/encounters__combined_claim_line_crosswalk.sql) which contains LEFT JOIN(s)"
+    ]
+  }
+}
