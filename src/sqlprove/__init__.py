@@ -17,7 +17,7 @@ from sqlprove.targets import (
     resolve_model_cost_params,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "__version__",

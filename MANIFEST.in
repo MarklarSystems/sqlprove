@@ -7,3 +7,4 @@ exclude AGENTS.md
 exclude SPIKE_PLAN.md
 prune corpus
 prune benchmarks
+prune docs

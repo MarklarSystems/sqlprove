@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sqlprove"
-version = "0.3.0"
+version = "0.3.1"
 description = "Proof-carrying SQL cost optimizer for BigQuery, Snowflake, and dbt using Z3 SMT and DuckDB verification"
 readme = "README.md"
 license = {text = "MIT"}

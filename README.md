@@ -1,6 +1,21 @@
-# sqlprove
+<div align="center">
+
+# 🛡️ sqlprove
 
 **Formally verified SQL cost optimizer for BigQuery, Snowflake, and dbt — 100% local, zero PII.**
+
+[![PyPI version](https://img.shields.io/pypi/v/sqlprove?color=3fb950&style=flat-square)](https://pypi.org/project/sqlprove/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-58a6ff?style=flat-square)](https://pypi.org/project/sqlprove/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](https://github.com/MarklarSystems/sqlprove/blob/main/LICENSE)
+[![Fuzz Trials](https://img.shields.io/badge/fuzz%20trials-35%2C900%20%7C%200%20false%20positives-3fb950?style=flat-square)](https://github.com/MarklarSystems/sqlprove/blob/main/benchmarks/day7-verdict.md)
+
+<br/>
+
+<img src="https://raw.githubusercontent.com/MarklarSystems/sqlprove/main/docs/demo.gif" alt="sqlprove demo: Z3 + DuckDB catching an unsafe LEFT JOIN drop, unlocking an unbounded proof with --unique, and proving -91.3% BigQuery partition pruning savings" width="880" />
+
+</div>
+
+---
 
 Blind LLM SQL rewrites look clean in PR reviews — and silently break dashboards. In our [120-rewrite blind benchmark](https://github.com/MarklarSystems/sqlprove/blob/main/benchmarks/day5-llm-bug-catch.json) across 40 real dbt-derived queries, unverified LLMs introduced **17.5%–34.4% silent semantic bugs** (`NULL` traps, duplicate-row fan-out, dropped all-`NULL` groups).
 
@@ -20,11 +35,31 @@ sqlprove demo
 sqlprove check "SELECT event_id, amount FROM events WHERE EXTRACT(YEAR FROM created_at) = 2025 AND EXTRACT(MONTH FROM created_at) = 12" \
   --target bigquery-ondemand --table-gb 500 --runs-per-month 30
 
-# 3. Watch Z3 refuse an unsafe dead-join drop with a concrete DuckDB counterexample,
+# 3. Watch Z3 block an unsafe dead-join drop with a concrete DuckDB counterexample,
 #    then unlock an unbounded proof once you declare --unique customers.id:
 sqlprove check "SELECT o.id, o.amount FROM orders o LEFT JOIN customers c ON o.customer_id = c.id" --target snowflake
 sqlprove check "SELECT o.id, o.amount FROM orders o LEFT JOIN customers c ON o.customer_id = c.id" --target snowflake --unique customers.id
 ```
+
+---
+
+## Why Formal Proofs Beat Blind LLM Rewrites
+
+A real unscripted rewrite from our [120-rewrite blind LLM benchmark](https://github.com/MarklarSystems/sqlprove/blob/main/benchmarks/day5-llm-bug-catch.json) (`Q14`):
+
+```sql
+-- Original
+SELECT user_id, COUNT(DISTINCT dim_id) AS n_dims FROM events GROUP BY user_id
+
+-- Plausible-looking LLM rewrite (silently buggy!)
+SELECT user_id, COUNT(dim_id) AS n_dims
+FROM (SELECT user_id, dim_id FROM events WHERE dim_id IS NOT NULL GROUP BY user_id, dim_id) t
+GROUP BY user_id
+```
+
+**Z3 synthesized a 2-row counterexample in ~50ms (confirmed in DuckDB):**
+- Input `events`: `(user_id=0, dim_id=NULL)`, `(user_id=1, dim_id=-1)`
+- Original returns `[(0, 0), (1, 1)]` · LLM rewrite returns `[(1, 1)]` — **user `0` silently vanished.**
 
 ---
 
@@ -45,7 +80,11 @@ Measured on live **Google BigQuery** (2M rows/table, 365 partitions, clustered) 
 
 ---
 
-## Audit a dbt Project (`target/manifest.json`)
+## Audit a dbt Project & Automated PR Comments
+
+<div align="center">
+<img src="https://raw.githubusercontent.com/MarklarSystems/sqlprove/main/docs/pr-comment.png" alt="Example sqlprove GitHub PR comment showing verified SQL diffs, ALGEBRAICALLY_PROVEN proof badges, and calibrated monthly dollar savings" width="880" />
+</div>
 
 ```bash
 dbt compile
@@ -58,7 +97,7 @@ sqlprove audit . --target bigquery-editions --show-all
 
 ### Per-Model Cost Calibration (`table_stats.json` or dbt `meta:`)
 
-Instead of applying one uniform `--table-gb` across every model, you can calibrate monthly `$/mo` estimates per model via either dbt `meta:` tags in `schema.yml` / `config(meta=...)`:
+Calibrate monthly `$/mo` estimates per model via dbt `meta:` tags in `schema.yml` / `config(meta=...)`:
 
 ```yaml
 models:
@@ -76,7 +115,7 @@ or a lightweight `--table-stats table_stats.json`:
   "credit_price": 3.0,
   "models": {
     "fct_events": { "table_gb": 1200, "runs_per_month": 60 },
-    "tides_publication_organizations": { "avg_runtime_sec": 95, "warehouse_size": "L", "runs_per_month": 30 }
+    "fct_orders": { "avg_runtime_sec": 95, "warehouse_size": "L", "runs_per_month": 30 }
   }
 }
 ```
@@ -152,6 +191,7 @@ sqlprove/
     fuzzer.py         # DuckDB counterexample confirmer & randomized differential fuzzer
     corpus.py         # Raw dbt/SQL repository pattern scanner
     cost.py           # DuckDB EXPLAIN (ANALYZE, FORMAT JSON) profiler
+  docs/               # README animated terminal demo GIF & PR comment preview
   benchmarks/         # Corpus audit, blind LLM bug-catch, 1M-row scale, and $0 live BQ/SF scripts & results
-  tests/              # Unit, soundness, manifest, view-unfolding, PR formatter & fuzz tests
+  tests/              # 38 unit, soundness, manifest, view-unfolding, PR formatter & fuzz tests
 ```
