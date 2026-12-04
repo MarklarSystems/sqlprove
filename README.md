@@ -52,11 +52,36 @@ dbt compile
 
 # Audit compiled models + automatically unfold upstream logical views (`view`/`ephemeral`)
 sqlprove audit . --target snowflake --format github-pr
-sqlprove audit . --target bigquery-ondemand --table-gb 500 --runs-per-month 30 --format github-pr
+sqlprove audit . --target bigquery-ondemand --table-stats table_stats.json --format github-pr
 sqlprove audit . --target bigquery-editions --show-all
 ```
 
-### Drop-in GitHub Action (PR Comments with Proof Badges & Collapsible Diffs)
+### Per-Model Cost Calibration (`table_stats.json` or dbt `meta:`)
+
+Instead of applying one uniform `--table-gb` across every model, you can calibrate monthly `$/mo` estimates per model via either dbt `meta:` tags in `schema.yml` / `config(meta=...)`:
+
+```yaml
+models:
+  - name: fct_events
+    meta:
+      table_gb: 1200
+      runs_per_month: 60
+```
+
+or a lightweight `--table-stats table_stats.json`:
+
+```json
+{
+  "cost_per_tb": 6.25,
+  "credit_price": 3.0,
+  "models": {
+    "fct_events": { "table_gb": 1200, "runs_per_month": 60 },
+    "tides_publication_organizations": { "avg_runtime_sec": 95, "warehouse_size": "L", "runs_per_month": 30 }
+  }
+}
+```
+
+### Drop-in GitHub Action (Sticky PR Comment, Zero Spam on Clean PRs)
 
 Save as `.github/workflows/sqlprove.yml` in your dbt repo:
 
@@ -83,11 +108,18 @@ jobs:
         run: |
           sqlprove audit . \
             --target bigquery-ondemand \
-            --format github-pr > sqlprove-report.md
-      - name: Comment on PR
+            --format github-pr \
+            --skip-if-clean > sqlprove-report.md
+      - name: Post or update sticky PR comment
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file sqlprove-report.md
+        run: |
+          if [ -s sqlprove-report.md ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" \
+              --body-file sqlprove-report.md \
+              --edit-last --create-if-none
+          fi
 ```
 
 ---

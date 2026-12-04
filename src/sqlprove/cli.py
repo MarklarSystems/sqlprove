@@ -260,9 +260,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     audit_p.add_argument("--dialect", default=None, help="Override SQL dialect (defaults from --target or manifest)")
     audit_p.add_argument("--dbt-schema", type=Path, default=None, help="Optional extra dbt schema.yml file/dir overlay")
+    audit_p.add_argument(
+        "--table-stats",
+        type=Path,
+        default=None,
+        help="Optional per-model table_stats.json for calibrated $/mo estimates (overrides dbt meta: and CLI fallbacks)",
+    )
     audit_p.add_argument("--models", default=None, help="Comma-separated list of model names to audit")
     audit_p.add_argument("--no-unfold-views", action="store_true", help="Disable cross-model upstream view unfolding")
     audit_p.add_argument("--show-all", action="store_true", help="Include NEUTRAL and target-BLOCKED verified rewrites")
+    audit_p.add_argument(
+        "--skip-if-clean",
+        action="store_true",
+        help="Emit empty output (exit 0) when no reportable findings exist — prevents noisy PR comments on clean PRs",
+    )
     audit_p.add_argument(
         "--format",
         choices=("text", "markdown", "github-pr", "json"),
@@ -467,11 +478,16 @@ def main(argv: list[str] | None = None) -> int:
                 models=model_filter,
                 unfold_views=not args.no_unfold_views,
                 extra_dbt_schema=args.dbt_schema,
+                table_stats_path=args.table_stats,
+                cost_params=cost_params,
                 bound=args.bound,
             )
-        except FileNotFoundError as exc:
+        except (FileNotFoundError, ValueError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2
+
+        if args.skip_if_clean and not report.has_reportable_findings(show_all=args.show_all):
+            return 0
 
         if args.format == "json":
             print(json.dumps(report.to_dict(cost_params=cost_params), indent=2))

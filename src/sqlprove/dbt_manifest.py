@@ -80,6 +80,7 @@ class DbtManifestModel:
     raw_sql: str | None
     depends_on: tuple[str, ...] = ()
     columns: dict[str, str] = field(default_factory=dict)  # col_name -> canonical dtype
+    meta: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -263,6 +264,11 @@ def load_dbt_manifest(path: str | Path) -> DbtManifest:
         for cname, cinfo in (node.get("columns") or {}).items():
             dt_raw = cinfo.get("data_type")
             cols[cname] = normalize_dtype(dt_raw) if isinstance(dt_raw, str) and dt_raw.strip() else "INT"
+        node_meta: dict[str, Any] = {}
+        if isinstance(cfg.get("meta"), dict):
+            node_meta.update(cfg["meta"])
+        if isinstance(node.get("meta"), dict):
+            node_meta.update(node["meta"])
         m = DbtManifestModel(
             unique_id=uid,
             name=name,
@@ -275,6 +281,7 @@ def load_dbt_manifest(path: str | Path) -> DbtManifest:
             raw_sql=node.get("raw_code") or node.get("raw_sql"),
             depends_on=tuple((node.get("depends_on") or {}).get("nodes") or ()),
             columns=cols,
+            meta=node_meta,
         )
         relations[uid] = m
         if rtype == "model":

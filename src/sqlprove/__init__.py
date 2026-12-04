@@ -7,14 +7,17 @@ from sqlprove.schema import ColumnSpec, Schema, TableSpec, infer_conservative_sc
 from sqlprove.targets import (
     CostEstimate,
     CostParams,
+    TableStatsCatalog,
     TargetDecision,
     TargetRuleAdvice,
     WarehouseTarget,
     estimate_monthly_savings,
     evaluate_rule_for_target,
+    load_table_stats,
+    resolve_model_cost_params,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "__version__",
@@ -26,6 +29,7 @@ __all__ = [
     "ProofStatus",
     "Schema",
     "TableSpec",
+    "TableStatsCatalog",
     "TargetDecision",
     "TargetRuleAdvice",
     "VerificationResult",
@@ -35,6 +39,8 @@ __all__ = [
     "evaluate_rule_for_target",
     "infer_conservative_schema",
     "load_dbt_manifest",
+    "load_table_stats",
     "prove_equivalence",
+    "resolve_model_cost_params",
     "unfold_upstream_views",
 ]

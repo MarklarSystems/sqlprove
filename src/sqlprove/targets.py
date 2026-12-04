@@ -14,6 +14,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+import json
+from pathlib import Path
+from typing import Any
 
 
 class WarehouseTarget(str, Enum):
@@ -210,6 +213,153 @@ def estimate_monthly_savings(advice: TargetRuleAdvice, params: CostParams | None
         )
 
     return None
+
+
+@dataclass(frozen=True)
+class TableStatsCatalog:
+    """Per-model calibrated cost statistics loaded from a lightweight `table_stats.json` file."""
+
+    models: dict[str, dict[str, Any]]  # lowercased model/alias -> stats dict
+    default_cost_per_tb: float | None = None
+    default_credit_price: float | None = None
+
+
+def load_table_stats(path: str | Path) -> TableStatsCatalog:
+    """Load optional per-model cost statistics from `table_stats.json`.
+
+    Accepts either:
+      {"cost_per_tb": 6.25, "credit_price": 3.0, "models": {"my_model": {"table_gb": 1200, "runs_per_month": 60}}}
+    or flat:
+      {"my_model": {"table_gb": 1200, "runs_per_month": 60}}
+    """
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("table_stats.json must contain a JSON object")
+
+    def _opt_float(v: Any) -> float | None:
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+    default_cpt = _opt_float(raw.get("cost_per_tb"))
+    default_cp = _opt_float(raw.get("credit_price"))
+    raw_models = raw.get("models") if isinstance(raw.get("models"), dict) else raw
+
+    models: dict[str, dict[str, Any]] = {}
+    for k, v in raw_models.items():
+        if isinstance(v, dict):
+            models[str(k).strip().lower()] = dict(v)
+    return TableStatsCatalog(
+        models=models,
+        default_cost_per_tb=default_cpt,
+        default_credit_price=default_cp,
+    )
+
+
+def _pick_float(d: dict[str, Any], *keys: str) -> float | None:
+    for k in keys:
+        v = d.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return float(v)
+    return None
+
+
+def _pick_int(d: dict[str, Any], *keys: str) -> int | None:
+    for k in keys:
+        v = d.get(k)
+        if isinstance(v, int) and not isinstance(v, bool):
+            return v
+    return None
+
+
+def _pick_str(d: dict[str, Any], *keys: str) -> str | None:
+    for k in keys:
+        v = d.get(k)
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    return None
+
+
+def resolve_model_cost_params(
+    model_name: str,
+    model_alias: str,
+    model_meta: dict[str, Any] | None,
+    *,
+    table_stats: TableStatsCatalog | None = None,
+    fallback: CostParams | None = None,
+) -> CostParams | None:
+    """Resolve effective CostParams for a single dbt model.
+
+    Precedence (highest -> lowest):
+      1. `table_stats.json` entry matching model name or alias
+      2. dbt model `meta:` keys (e.g., `table_gb` / `sqlprove_table_gb`, `avg_runtime_sec`, `runs_per_month`)
+      3. CLI fallback `CostParams` (when explicitly passed via `--table-gb` / `--avg-runtime-sec`)
+
+    Returns None if no scale input (`table_gb` or `avg_runtime_sec`) is present at any layer.
+    """
+    stat_entry: dict[str, Any] = {}
+    if table_stats is not None:
+        stat_entry = (
+            table_stats.models.get(model_name.lower())
+            or table_stats.models.get(model_alias.lower())
+            or {}
+        )
+    meta = model_meta or {}
+    # Also support nested `meta: { sqlprove: { table_gb: ... } }`
+    nested_meta = meta.get("sqlprove") if isinstance(meta.get("sqlprove"), dict) else {}
+    merged_meta = {**meta, **nested_meta}
+
+    table_gb = (
+        _pick_float(stat_entry, "table_gb", "sqlprove_table_gb")
+        if _pick_float(stat_entry, "table_gb", "sqlprove_table_gb") is not None
+        else _pick_float(merged_meta, "sqlprove_table_gb", "table_gb")
+    )
+    if table_gb is None and fallback is not None:
+        table_gb = fallback.table_gb
+
+    avg_runtime_sec = (
+        _pick_float(stat_entry, "avg_runtime_sec", "sqlprove_avg_runtime_sec")
+        if _pick_float(stat_entry, "avg_runtime_sec", "sqlprove_avg_runtime_sec") is not None
+        else _pick_float(merged_meta, "sqlprove_avg_runtime_sec", "avg_runtime_sec")
+    )
+    if avg_runtime_sec is None and fallback is not None:
+        avg_runtime_sec = fallback.avg_runtime_sec
+
+    if table_gb is None and avg_runtime_sec is None:
+        return None
+
+    runs_per_month = (
+        _pick_int(stat_entry, "runs_per_month", "sqlprove_runs_per_month")
+        or _pick_int(merged_meta, "sqlprove_runs_per_month", "runs_per_month")
+        or (fallback.runs_per_month if fallback is not None else 30)
+    )
+    warehouse_size = (
+        _pick_str(stat_entry, "warehouse_size", "sqlprove_warehouse_size")
+        or _pick_str(merged_meta, "sqlprove_warehouse_size", "warehouse_size")
+        or (fallback.warehouse_size if fallback is not None else "XS")
+    )
+    cost_per_tb = _pick_float(stat_entry, "cost_per_tb", "sqlprove_cost_per_tb")
+    if cost_per_tb is None:
+        cost_per_tb = _pick_float(merged_meta, "sqlprove_cost_per_tb", "cost_per_tb")
+    if cost_per_tb is None and table_stats is not None and table_stats.default_cost_per_tb is not None:
+        cost_per_tb = table_stats.default_cost_per_tb
+    if cost_per_tb is None:
+        cost_per_tb = fallback.cost_per_tb if fallback is not None else 6.25
+
+    credit_price = _pick_float(stat_entry, "credit_price", "sqlprove_credit_price")
+    if credit_price is None:
+        credit_price = _pick_float(merged_meta, "sqlprove_credit_price", "credit_price")
+    if credit_price is None and table_stats is not None and table_stats.default_credit_price is not None:
+        credit_price = table_stats.default_credit_price
+    if credit_price is None:
+        credit_price = fallback.credit_price if fallback is not None else 3.00
+
+    return CostParams(
+        cost_per_tb=cost_per_tb,
+        credit_price=credit_price,
+        table_gb=table_gb,
+        avg_runtime_sec=avg_runtime_sec,
+        warehouse_size=warehouse_size,
+        runs_per_month=runs_per_month,
+    )
 
 
 def normalize_rule_family(rule: str) -> str:

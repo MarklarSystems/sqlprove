@@ -20,7 +20,15 @@ from sqlprove.rewrites import (
     verify_rewrites_with_ctes,
 )
 from sqlprove.schema import DbtModelConstraints, load_dbt_schema_constraints
-from sqlprove.targets import CostParams, TargetDecision, WarehouseTarget, estimate_monthly_savings
+from sqlprove.targets import (
+    CostParams,
+    TableStatsCatalog,
+    TargetDecision,
+    WarehouseTarget,
+    estimate_monthly_savings,
+    load_table_stats,
+    resolve_model_cost_params,
+)
 
 
 @dataclass(frozen=True)
@@ -36,11 +44,17 @@ class ModelAuditFinding:
     blocked: tuple[RewriteCandidate, ...]
     unsafe_counterexamples: int
     unsupported: int
+    model_cost_params: CostParams | None = None
     error: str | None = None
 
+    def effective_cost_params(self, fallback: CostParams | None = None) -> CostParams | None:
+        return self.model_cost_params if self.model_cost_params is not None else fallback
+
     def to_dict(self, cost_params: CostParams | None = None) -> dict[str, Any]:
+        eff_cp = self.effective_cost_params(cost_params)
+
         def _ser(c: RewriteCandidate) -> dict[str, Any]:
-            est = estimate_monthly_savings(c.target_advice, cost_params) if c.target_advice else None
+            est = estimate_monthly_savings(c.target_advice, eff_cp) if c.target_advice else None
             return {
                 "rule": c.rule,
                 "proof_status": c.verification.status.value,
@@ -85,13 +99,21 @@ class ManifestAuditReport:
     total_unsupported: int
     findings: tuple[ModelAuditFinding, ...]
 
+    def has_reportable_findings(self, *, show_all: bool = False) -> bool:
+        if self.total_recommended > 0:
+            return True
+        if show_all and (self.total_neutral > 0 or self.total_blocked_by_target > 0):
+            return True
+        return False
+
     def to_dict(self, cost_params: CostParams | None = None) -> dict[str, Any]:
         est_total = 0.0
         has_est = False
         for f in self.findings:
+            eff_cp = f.effective_cost_params(cost_params)
             for c in f.recommended:
                 if c.target_advice is not None:
-                    est = estimate_monthly_savings(c.target_advice, cost_params)
+                    est = estimate_monthly_savings(c.target_advice, eff_cp)
                     if est is not None:
                         est_total += est.monthly_usd_saved
                         has_est = True
@@ -137,10 +159,11 @@ class ManifestAuditReport:
             shown += 1
             unfold_note = f" [unfolded views: {', '.join(f.unfolded_views)}]" if f.unfolded_views else ""
             lines.append(f"Model: {f.model_name} ({f.file_path}, {f.materialized}){unfold_note}")
+            eff_cp = f.effective_cost_params(cost_params)
             for c in cands:
                 dec = c.target_advice.decision.value if c.target_advice else "VERIFIED"
                 imp = c.target_advice.expected_impact if c.target_advice else ""
-                est = estimate_monthly_savings(c.target_advice, cost_params) if c.target_advice else None
+                est = estimate_monthly_savings(c.target_advice, eff_cp) if c.target_advice else None
                 lines.append(
                     f"  [{dec:11s}] [{c.verification.status.value}] {c.rule}"
                 )
@@ -168,10 +191,11 @@ class ManifestAuditReport:
         rows: list[str] = []
         for f in self.findings:
             cands = list(f.recommended) + (list(f.neutral) + list(f.blocked) if show_all else [])
+            eff_cp = f.effective_cost_params(cost_params)
             for c in cands:
                 dec = c.target_advice.decision.value if c.target_advice else "VERIFIED"
                 imp = c.target_advice.expected_impact if c.target_advice else ""
-                est = estimate_monthly_savings(c.target_advice, cost_params) if c.target_advice else None
+                est = estimate_monthly_savings(c.target_advice, eff_cp) if c.target_advice else None
                 if est is not None:
                     imp = f"{est.format_short()} — {imp}"
                 rows.append(
@@ -194,9 +218,10 @@ class ManifestAuditReport:
         est_total = 0.0
         has_est = False
         for f in self.findings:
+            eff_cp = f.effective_cost_params(cost_params)
             for c in f.recommended:
                 if c.target_advice is not None:
-                    est = estimate_monthly_savings(c.target_advice, cost_params)
+                    est = estimate_monthly_savings(c.target_advice, eff_cp)
                     if est is not None:
                         est_total += est.monthly_usd_saved
                         has_est = True
@@ -224,6 +249,7 @@ class ManifestAuditReport:
             unfold_str = f" · unfolded views: `{', '.join(f.unfolded_views)}`" if f.unfolded_views else ""
             lines.append(f"### `{f.model_name}` (`{f.file_path}`{unfold_str})")
             lines.append("")
+            eff_cp = f.effective_cost_params(cost_params)
             for c in cands:
                 dec = c.target_advice.decision if c.target_advice else TargetDecision.RECOMMENDED
                 dec_badge = {
@@ -234,7 +260,7 @@ class ManifestAuditReport:
                 proof_badge = f"`{c.verification.status.value}`"
                 if c.verification.rule_name:
                     proof_badge += f" (`{c.verification.rule_name}`)"
-                est = estimate_monthly_savings(c.target_advice, cost_params) if c.target_advice else None
+                est = estimate_monthly_savings(c.target_advice, eff_cp) if c.target_advice else None
                 lines.append(f"- {dec_badge} · **Verified Safe:** {proof_badge} · Rule: `{c.rule}`")
                 if c.target_advice:
                     lines.append(f"  - **Warehouse Impact (`{self.target.value}`):** {c.target_advice.expected_impact}")
@@ -309,6 +335,8 @@ def audit_dbt_manifest(
     models: set[str] | None = None,
     unfold_views: bool = True,
     extra_dbt_schema: str | Path | None = None,
+    table_stats_path: str | Path | None = None,
+    cost_params: CostParams | None = None,
     bound: int = 2,
     timeout_ms: int = 5_000,
     confirm_in_duckdb: bool = True,
@@ -322,6 +350,10 @@ def audit_dbt_manifest(
     extra_constraints: dict[str, DbtModelConstraints] | None = None
     if extra_dbt_schema is not None:
         extra_constraints = load_dbt_schema_constraints(extra_dbt_schema)
+
+    stats_catalog: TableStatsCatalog | None = None
+    if table_stats_path is not None:
+        stats_catalog = load_table_stats(table_stats_path)
 
     selected = sorted(manifest.models.values(), key=lambda m: (m.original_file_path, m.name))
     if models:
@@ -422,6 +454,13 @@ def audit_dbt_manifest(
         ce_cnt = sum(1 for c in all_cands if c.verification.status == ProofStatus.COUNTEREXAMPLE_FOUND)
         unsup_cnt = sum(1 for c in all_cands if c.verification.status == ProofStatus.UNSUPPORTED)
 
+        model_cp = resolve_model_cost_params(
+            model.name,
+            model.alias,
+            model.meta,
+            table_stats=stats_catalog,
+            fallback=cost_params,
+        )
         findings.append(
             ModelAuditFinding(
                 model_name=model.name,
@@ -435,6 +474,7 @@ def audit_dbt_manifest(
                 blocked=blk,
                 unsafe_counterexamples=ce_cnt,
                 unsupported=unsup_cnt,
+                model_cost_params=model_cp,
                 error=parse_err,
             )
         )
